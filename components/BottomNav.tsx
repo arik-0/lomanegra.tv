@@ -11,63 +11,64 @@ interface BottomNavProps {
 export default function BottomNav({ onOpenSidebar }: BottomNavProps) {
   const pathname = usePathname();
   const isHome = pathname === '/';
-  const isPartido = pathname?.startsWith('/partido/');
   const isPosiciones = pathname === '/posiciones';
 
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#101116]/95 backdrop-blur-md border-t border-zinc-800/80 pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-8px_24px_rgba(0,0,0,0.6)]">
-      <div className="grid grid-cols-4 h-14">
+    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#09090e]/90 backdrop-blur-xl border-t border-white/[0.08] pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-12px_32px_rgba(0,0,0,0.65)]">
+      <div className="grid grid-cols-4 h-16">
         {/* 1. Transmisión En Vivo */}
         <Link
           href="/"
-          className={`flex flex-col items-center justify-center gap-1 text-center transition-colors ${
-            isHome
-              ? 'text-red-500 font-bold'
-              : 'text-zinc-400 hover:text-zinc-200'
+          className={`relative flex flex-col items-center justify-center gap-1 text-center transition-colors ${
+            isHome ? 'text-white font-semibold' : 'text-zinc-400 hover:text-zinc-200'
           }`}
         >
+          {isHome && (
+            <span className="absolute top-0 w-6 h-0.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
+          )}
           <div className="relative">
-            <Radio className="w-4 h-4" />
+            <Radio className={`w-4.5 h-4.5 w-[18px] h-[18px] ${isHome ? 'text-red-500' : ''}`} />
             <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-red-500 animate-ping" />
           </div>
-          <span className="text-[9px] font-mono uppercase tracking-wider">
+          <span className="text-[10px] font-sans font-semibold tracking-wide">
             En Vivo
           </span>
         </Link>
 
-        {/* 3. Tablas de Posiciones y Play-offs */}
+        {/* 2. Tablas de Posiciones y Play-offs */}
         <Link
           href="/posiciones"
-          className={`flex flex-col items-center justify-center gap-1 text-center transition-colors ${
-            isPosiciones
-              ? 'text-red-500 font-bold'
-              : 'text-zinc-400 hover:text-zinc-200'
+          className={`relative flex flex-col items-center justify-center gap-1 text-center transition-colors ${
+            isPosiciones ? 'text-white font-semibold' : 'text-zinc-400 hover:text-zinc-200'
           }`}
         >
-          <Trophy className="w-4 h-4 text-amber-500" />
-          <span className="text-[9px] font-mono uppercase tracking-wider">
+          {isPosiciones && (
+            <span className="absolute top-0 w-6 h-0.5 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]" />
+          )}
+          <Trophy className={`w-[18px] h-[18px] ${isPosiciones ? 'text-amber-400' : 'text-amber-500/80'}`} />
+          <span className="text-[10px] font-sans font-semibold tracking-wide">
             Tablas
           </span>
         </Link>
 
-        {/* 4. Agenda */}
+        {/* 3. Agenda */}
         <button
           onClick={onOpenSidebar}
-          className="flex flex-col items-center justify-center gap-1 text-center text-zinc-400 hover:text-zinc-200 transition-colors"
+          className="relative flex flex-col items-center justify-center gap-1 text-center text-zinc-400 hover:text-zinc-200 transition-colors"
         >
-          <Calendar className="w-4 h-4" />
-          <span className="text-[9px] font-mono uppercase tracking-wider">
+          <Calendar className="w-[18px] h-[18px]" />
+          <span className="text-[10px] font-sans font-semibold tracking-wide">
             Agenda
           </span>
         </button>
 
-        {/* 5. Menú Completo (Abre Sidebar Full Width) */}
+        {/* 4. Menú Completo (Abre Sidebar Full Width) */}
         <button
           onClick={onOpenSidebar}
-          className="flex flex-col items-center justify-center gap-1 text-center text-zinc-400 hover:text-zinc-200 transition-colors"
+          className="relative flex flex-col items-center justify-center gap-1 text-center text-zinc-400 hover:text-zinc-200 transition-colors"
         >
-          <Menu className="w-4 h-4" />
-          <span className="text-[9px] font-mono uppercase tracking-wider">
+          <Menu className="w-[18px] h-[18px]" />
+          <span className="text-[10px] font-sans font-semibold tracking-wide">
             Menú
           </span>
         </button>

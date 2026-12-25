@@ -212,61 +212,55 @@ export default async function HomePage() {
   const featuredT2Logo = getTeamLogo(featuredT2) || '/teams/ifc.png';
 
   return (
-    <main className="min-h-screen bg-[#08080a] text-white px-4 py-6 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto space-y-8">
-        {/* ============================================================================== */}
-        {/* BANDA DE SPONSORS CONTINUA Y DINÁMICA (ARRIBA DE LA TRANSMISIÓN)               */}
-        {/* ============================================================================== */}
+    <main className="relative min-h-screen bg-[#07070b] text-white px-4 py-6 sm:px-6 lg:px-8 overflow-x-clip">
+      {/* Halo ambiental superior de estadio */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[480px] stadium-glow -z-0" />
+
+      <div className="relative z-10 max-w-7xl mx-auto space-y-8 sm:space-y-10">
+        {/* Banda de sponsors continua y dinámica */}
         <SponsorsTicker />
 
         {/* ============================================================================== */}
-        {/* 1. HERO ESTELAR ESTILO FORG1.COM (CON PARTIDO ACTIVO O ESTADO SIN PARTIDOS)   */}
+        {/* 1. HERO ESTELAR BROADCAST PREMIUM                                              */}
         {/* ============================================================================== */}
         {featuredMatch ? (
-          <section className="relative isolate overflow-hidden rounded-3xl bg-[#0c0c10] border border-white/[0.07] shadow-[0_12px_40px_rgba(0,0,0,0.6)]">
-            {/* Escuadras tácticas HUD en las 4 esquinas */}
-            <span className="absolute top-3 left-3 w-4 h-4 border-l-2 border-t-2 border-red-500/50 z-20 pointer-events-none" />
-            <span className="absolute top-3 right-3 w-4 h-4 border-r-2 border-t-2 border-red-500/50 z-20 pointer-events-none" />
-            <span className="absolute bottom-3 left-3 w-4 h-4 border-l-2 border-b-2 border-red-500/50 z-20 pointer-events-none" />
-            <span className="absolute bottom-3 right-3 w-4 h-4 border-r-2 border-b-2 border-red-500/50 z-20 pointer-events-none" />
+          <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-br from-[#13131d] via-[#0d0d14] to-[#09090e] ring-1 ring-white/[0.09] shadow-[0_24px_64px_rgba(0,0,0,0.65)]">
+            {/* Línea de luz superior sutil */}
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent z-20" />
+            {/* Resplandor radial de atmósfera */}
+            <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_60%_55%_at_30%_35%,rgba(220,38,38,0.16),transparent_72%)]" />
 
-            {/* Resplandor radial de atmósfera en el fondo */}
-            <div className="absolute inset-0 pointer-events-none z-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_35%,rgba(220,38,38,0.12),transparent_72%)]" />
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center p-6 sm:p-8 lg:p-10 relative z-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center p-6 sm:p-8 lg:p-12 relative z-10">
               {/* Información y Compra Directa */}
-              <div className="lg:col-span-7 space-y-5">
-                {/* Badge Dinámico de Estado */}
+              <div className="lg:col-span-7 space-y-6">
                 <MatchHeroBadge
                   targetDate={featuredMatch.date}
                   isDateConfirmed={isFeaturedDateConfirmed}
                 />
 
                 <div>
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-400 mb-1">
+                  <div className="text-[11px] font-sans font-bold uppercase tracking-[0.2em] text-red-400 mb-2">
                     {featuredMatch.category
-                      ? `TRANSMISIÓN DE ${featuredMatch.category.toUpperCase()}`
-                      : 'TRANSMISIÓN OFICIAL'}
+                      ? `Transmisión de ${featuredMatch.category}`
+                      : 'Transmisión Oficial'}
                   </div>
-                  <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tighter text-white leading-none [text-shadow:0_2px_24px_rgba(0,0,0,0.8)]">
+                  <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[0.98] [text-shadow:0_4px_30px_rgba(0,0,0,0.85)]">
                     {featuredMatch.title}
                   </h1>
-                  <p className="mt-2.5 text-zinc-400 text-xs sm:text-sm leading-relaxed max-w-xl">
+                  <p className="mt-3 text-zinc-300/90 text-sm sm:text-[15px] leading-relaxed max-w-xl font-sans">
                     {cleanDescription}
                   </p>
                 </div>
 
-                {/* ======================================================================= */}
-                {/* PRIORIDAD MÓVIL Y DESKTOP: PRECIO Y BOTÓN DE COMPRA DIRECTA             */}
-                {/* ======================================================================= */}
-                <div className="pt-1 flex flex-wrap items-center gap-4 sm:gap-6">
+                {/* Precio y CTA Principal */}
+                <div className="pt-1 flex flex-wrap items-center gap-5 sm:gap-7">
                   <div>
-                    <span className="text-[9px] font-mono uppercase tracking-widest text-zinc-400 block">
-                      Pase de Transmisión
+                    <span className="text-[11px] font-sans font-medium text-zinc-400 block mb-0.5">
+                      Pase de transmisión
                     </span>
-                    <span className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-white">
+                    <span className="text-3xl sm:text-4xl font-extrabold font-mono tracking-tight text-white">
                       ${Number(featuredMatch.price || 12000).toLocaleString('es-AR')}{' '}
-                      <span className="text-xs font-bold text-red-500">ARS</span>
+                      <span className="text-xs font-bold text-red-400 align-middle">ARS</span>
                     </span>
                   </div>
 
@@ -274,46 +268,46 @@ export default async function HomePage() {
                     <Link
                       href={`/partido/${featuredMatch.id}`}
                       prefetch={true}
-                      className="flex items-center gap-2.5 px-6 py-3.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all duration-200 shadow-[0_4px_24px_rgba(255,255,255,0.12)] active:scale-95 bg-white hover:bg-zinc-200 text-black"
+                      className="group flex items-center gap-2.5 px-7 py-3.5 rounded-full font-bold text-sm tracking-wide transition-all duration-200 shadow-[0_8px_28px_rgba(220,38,38,0.4)] hover:shadow-[0_10px_36px_rgba(220,38,38,0.55)] active:scale-95 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 text-white"
                     >
-                      <PlayCircle className="w-4 h-4 text-red-600" />
+                      <PlayCircle className="w-5 h-5" />
                       <span>Ver Transmisión</span>
                     </Link>
                   ) : isFeaturedDateConfirmed ? (
                     <Link
                       href={`/partido/${featuredMatch.id}`}
                       prefetch={true}
-                      className="flex items-center gap-2.5 px-6 py-3.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all duration-200 shadow-[0_4px_24px_rgba(255,255,255,0.12)] active:scale-95 bg-white hover:bg-zinc-200 text-black"
+                      className="group flex items-center gap-2.5 px-7 py-3.5 rounded-full font-bold text-sm tracking-wide transition-all duration-200 shadow-[0_8px_28px_rgba(220,38,38,0.4)] hover:shadow-[0_10px_36px_rgba(220,38,38,0.55)] active:scale-95 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 text-white"
                     >
-                      <ShoppingCart className="w-4 h-4 text-red-600" />
+                      <ShoppingCart className="w-4 h-4" />
                       <span>Comprar Pase Directo</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                     </Link>
                   ) : (
                     <Link
                       href={`/partido/${featuredMatch.id}`}
                       prefetch={true}
-                      className="flex items-center gap-2 px-5 py-3 rounded-xl font-mono font-bold text-xs uppercase tracking-wider bg-zinc-900 hover:bg-zinc-800 border border-amber-800/60 text-amber-400 transition"
+                      className="flex items-center gap-2 px-6 py-3 rounded-full font-semibold text-xs uppercase tracking-wider bg-amber-500/10 hover:bg-amber-500/20 ring-1 ring-amber-500/35 text-amber-300 transition-all"
                     >
-                      <Clock className="w-4 h-4 text-amber-500" />
-                      <span>Venta al Confirmar Fecha</span>
+                      <Clock className="w-4 h-4 text-amber-400" />
+                      <span>Venta al confirmar fecha</span>
                     </Link>
                   )}
                 </div>
 
-                <div className="flex items-center gap-4 text-[10px] font-mono text-zinc-500 pt-0.5">
-                  <span className="flex items-center gap-1.5 text-zinc-400">
-                    <CheckCircle2 className="w-3 h-3 text-red-500" />
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-sans text-zinc-400">
+                  <span className="flex items-center gap-1.5 text-zinc-300">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-red-400" />
                     Sin cuenta requerida
                   </span>
-                  <span>//</span>
+                  <span className="text-zinc-600">·</span>
                   <span>Mercado Pago</span>
-                  <span>//</span>
+                  <span className="text-zinc-600">·</span>
                   <span>1 Pantalla HD</span>
                 </div>
 
                 {/* Duelo de Escudos Oficiales */}
-                <div className="flex items-center gap-4 sm:gap-6 bg-[#121218] border border-white/[0.08] px-4 py-2.5 rounded-2xl w-fit backdrop-blur-md">
+                <div className="flex items-center gap-4 sm:gap-6 bg-white/[0.04] ring-1 ring-white/[0.09] px-4 py-3 rounded-2xl w-fit backdrop-blur-md">
                   <div className="flex items-center gap-2.5">
                     <div className="w-9 h-9 relative drop-shadow-md">
                       <Image
@@ -324,12 +318,12 @@ export default async function HomePage() {
                         unoptimized
                       />
                     </div>
-                    <span className="font-bold text-xs sm:text-sm text-white tracking-wide">
+                    <span className="font-semibold text-xs sm:text-sm text-white tracking-wide">
                       {featuredT1}
                     </span>
                   </div>
 
-                  <div className="px-2 py-0.5 bg-red-600/90 text-white rounded-md font-mono font-black text-[10px] uppercase tracking-wider">
+                  <div className="px-2.5 py-0.5 bg-red-600/90 text-white rounded-full font-mono font-black text-[10px] uppercase tracking-wider shadow-sm">
                     VS
                   </div>
 
@@ -343,25 +337,25 @@ export default async function HomePage() {
                         unoptimized
                       />
                     </div>
-                    <span className="font-bold text-xs sm:text-sm text-white tracking-wide">
+                    <span className="font-semibold text-xs sm:text-sm text-white tracking-wide">
                       {featuredT2}
                     </span>
                   </div>
                 </div>
 
-                {/* Cuenta Regresiva Sincronizada Automáticamente al Partido */}
+                {/* Cuenta Regresiva */}
                 <MatchHeroCountdown
                   targetDate={featuredMatch.date}
                   isDateConfirmed={isFeaturedDateConfirmed}
                 />
               </div>
 
-              {/* Imagen / Afiche Oficial del Partido */}
+              {/* Afiche Oficial del Partido */}
               <div className="lg:col-span-5">
                 <Link
                   href={`/partido/${featuredMatch.id}`}
                   prefetch={true}
-                  className="block relative rounded-3xl overflow-hidden border border-red-500/40 hover:border-red-500/80 transition-all duration-300 shadow-[0_8px_32px_rgba(220,38,38,0.2)] group"
+                  className="block relative rounded-2xl overflow-hidden ring-1 ring-white/[0.12] hover:ring-red-500/50 transition-all duration-300 shadow-[0_16px_48px_rgba(0,0,0,0.6)] group"
                 >
                   <MatchPoster
                     title={featuredMatch.title}
@@ -371,64 +365,60 @@ export default async function HomePage() {
                     size="hero"
                     priority={true}
                   />
-                  <div className="absolute bottom-3 right-3 px-3 py-1.5 rounded-lg bg-black/85 backdrop-blur-md border border-white/[0.1] text-white text-[10px] font-mono uppercase font-bold flex items-center gap-1.5 group-hover:bg-red-600 group-hover:border-red-500 transition-colors z-30 shadow-lg">
-                    <PlayCircle className="w-3.5 h-3.5 text-red-400 group-hover:text-white" />
-                    <span>Ingresar a la Transmisión</span>
+                  <div className="absolute bottom-3 right-3 px-3.5 py-2 rounded-full bg-black/75 backdrop-blur-md ring-1 ring-white/[0.15] text-white text-xs font-semibold flex items-center gap-2 group-hover:bg-red-600 group-hover:ring-red-400/60 transition-all z-30 shadow-lg">
+                    <PlayCircle className="w-4 h-4 text-red-400 group-hover:text-white transition-colors" />
+                    <span>Ingresar</span>
                   </div>
                 </Link>
               </div>
             </div>
           </section>
         ) : (
-          /* ESTADO LIMPIO Y RESILIENTE CUANDO NO HAY PARTIDOS ACTIVOS EN CARTELERA */
-          <section className="relative isolate overflow-hidden rounded-3xl bg-[#0c0c10] border border-white/[0.07] shadow-[0_12px_40px_rgba(0,0,0,0.6)]">
-            <span className="absolute top-3 left-3 w-4 h-4 border-l-2 border-t-2 border-red-500/50 z-20 pointer-events-none" />
-            <span className="absolute top-3 right-3 w-4 h-4 border-r-2 border-t-2 border-red-500/50 z-20 pointer-events-none" />
-            <span className="absolute bottom-3 left-3 w-4 h-4 border-l-2 border-b-2 border-red-500/50 z-20 pointer-events-none" />
-            <span className="absolute bottom-3 right-3 w-4 h-4 border-r-2 border-b-2 border-red-500/50 z-20 pointer-events-none" />
+          /* ESTADO LIMPIO Y RESILIENTE CUANDO NO HAY PARTIDOS ACTIVOS */
+          <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-br from-[#13131d] via-[#0d0d14] to-[#09090e] ring-1 ring-white/[0.09] shadow-[0_24px_64px_rgba(0,0,0,0.65)]">
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/25 to-transparent z-20" />
+            <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_60%_55%_at_30%_35%,rgba(220,38,38,0.14),transparent_72%)]" />
 
-            <div className="absolute inset-0 pointer-events-none z-0 bg-[radial-gradient(ellipse_60%_50%_at_50%_35%,rgba(220,38,38,0.12),transparent_72%)]" />
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center p-6 sm:p-8 lg:p-10 relative z-10">
-              <div className="lg:col-span-7 space-y-5">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md text-[10px] font-mono font-black uppercase tracking-wider bg-zinc-900 border border-zinc-700/80 text-amber-400">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center p-6 sm:p-8 lg:p-12 relative z-10">
+              <div className="lg:col-span-7 space-y-6">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-500/10 ring-1 ring-amber-500/30 text-amber-300">
                   <Clock className="w-3.5 h-3.5 text-amber-400" />
-                  <span>CARTELERA EN ACTUALIZACIÓN // PRÓXIMA FECHA</span>
+                  <span>Cartelera en actualización · Próxima fecha</span>
                 </div>
 
                 <div>
-                  <div className="text-[10px] font-mono uppercase tracking-widest text-zinc-400 mb-1">
-                    CANAL OFICIAL • PASIÓN LOMONEGRA
+                  <div className="text-[11px] font-sans font-bold uppercase tracking-[0.2em] text-red-400 mb-2">
+                    Canal Oficial · Pasión Lomonegra
                   </div>
-                  <h1 className="text-3xl sm:text-5xl font-black tracking-tighter text-white leading-tight [text-shadow:0_2px_24px_rgba(0,0,0,0.8)]">
+                  <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-white leading-[1.02] [text-shadow:0_4px_30px_rgba(0,0,0,0.85)]">
                     Sin transmisiones programadas en este momento
                   </h1>
-                  <p className="mt-3 text-zinc-400 text-xs sm:text-sm leading-relaxed max-w-xl">
-                    Estamos preparando la cartelera para la próxima fecha de Blanco y Negro. Mientras se confirma el horario oficial, podés seguir todas las posiciones, fixture, play-offs y la galería multimedia del club.
+                  <p className="mt-3 text-zinc-300/90 text-sm sm:text-[15px] leading-relaxed max-w-xl font-sans">
+                    Estamos preparando la cartelera para la próxima fecha de Blanco y Negro. Mientras se confirma el horario oficial, podés seguir las posiciones, el fixture, los play-offs y la galería multimedia del club.
                   </p>
                 </div>
 
-                <div className="pt-2 flex flex-wrap items-center gap-3">
+                <div className="pt-1 flex flex-wrap items-center gap-3">
                   <Link
                     href="/posiciones"
-                    className="flex items-center gap-2 px-5 py-3.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all duration-200 shadow-[0_4px_24px_rgba(255,255,255,0.12)] active:scale-95 bg-white hover:bg-zinc-200 text-black"
+                    className="group flex items-center gap-2 px-6 py-3.5 rounded-full font-bold text-sm tracking-wide transition-all duration-200 shadow-[0_8px_28px_rgba(220,38,38,0.4)] hover:shadow-[0_10px_36px_rgba(220,38,38,0.55)] active:scale-95 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 text-white"
                   >
-                    <Trophy className="w-4 h-4 text-red-600" />
+                    <Trophy className="w-4 h-4" />
                     <span>Ver Tablas &amp; Play-Offs</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                   </Link>
 
                   <Link
                     href="/galeria"
-                    className="flex items-center gap-2 px-5 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider bg-zinc-900 hover:bg-zinc-800 border border-white/[0.1] text-white transition"
+                    className="flex items-center gap-2 px-5 py-3.5 rounded-full font-semibold text-sm bg-white/[0.06] hover:bg-white/[0.11] ring-1 ring-white/[0.1] text-white transition-all"
                   >
-                    <Camera className="w-4 h-4 text-red-500" />
+                    <Camera className="w-4 h-4 text-red-400" />
                     <span>Galería &amp; Videos</span>
                   </Link>
 
                   <Link
                     href="/app"
-                    className="flex items-center gap-2 px-4 py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider bg-zinc-900/70 hover:bg-zinc-800 border border-white/[0.08] text-zinc-300 transition"
+                    className="flex items-center gap-2 px-5 py-3.5 rounded-full font-semibold text-sm bg-white/[0.04] hover:bg-white/[0.09] ring-1 ring-white/[0.08] text-zinc-200 transition-all"
                   >
                     <Smartphone className="w-4 h-4 text-emerald-400" />
                     <span>App Oficial</span>
@@ -437,9 +427,9 @@ export default async function HomePage() {
               </div>
 
               <div className="lg:col-span-5">
-                <div className="relative rounded-3xl overflow-hidden border border-white/[0.08] bg-[#0a0a0e] aspect-video flex flex-col items-center justify-center p-6 text-center shadow-2xl">
-                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_50%,rgba(220,38,38,0.14),transparent_75%)] pointer-events-none" />
-                  <div className="relative w-24 h-24 sm:w-28 sm:h-28 mb-3 drop-shadow-[0_8px_20px_rgba(0,0,0,0.8)]">
+                <div className="relative rounded-2xl overflow-hidden ring-1 ring-white/[0.1] bg-gradient-to-b from-[#12121b] to-[#09090e] aspect-video flex flex-col items-center justify-center p-6 text-center shadow-[0_16px_48px_rgba(0,0,0,0.6)]">
+                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_60%_at_50%_50%,rgba(220,38,38,0.16),transparent_75%)] pointer-events-none" />
+                  <div className="relative w-24 h-24 sm:w-28 sm:h-28 mb-3 drop-shadow-[0_10px_24px_rgba(0,0,0,0.8)]">
                     <Image
                       src="/teams/Blanco y Negro.png"
                       alt="Club Blanco y Negro"
@@ -448,10 +438,10 @@ export default async function HomePage() {
                       unoptimized
                     />
                   </div>
-                  <div className="text-sm sm:text-base font-black uppercase tracking-wider text-white">
+                  <div className="text-lg font-display font-black uppercase tracking-wide text-white">
                     Pasión Lomonegra TV
                   </div>
-                  <div className="text-[11px] font-mono text-zinc-400 mt-1">
+                  <div className="text-xs font-sans text-zinc-400 mt-1 max-w-xs">
                     La transmisión se activará al confirmarse el próximo encuentro
                   </div>
                 </div>
@@ -461,33 +451,33 @@ export default async function HomePage() {
         )}
 
         {/* ============================================================================== */}
-        {/* 2. GRILLA CONECTADA DE 4 MÉTRICAS (FORG1 METRIC GRID)                          */}
+        {/* 2. GRILLA DE 4 MÉTRICAS BROADCAST                                              */}
         {/* ============================================================================== */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 bg-[#0c0c10] border border-white/[0.07] rounded-3xl overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-white/[0.06] shadow-md">
+        <div className="grid grid-cols-2 lg:grid-cols-4 bg-[#0d0d14]/90 backdrop-blur-md ring-1 ring-white/[0.08] rounded-[24px] overflow-hidden divide-y sm:divide-y-0 sm:divide-x divide-white/[0.06] shadow-[0_12px_36px_rgba(0,0,0,0.45)]">
           {/* Métrica 1 */}
-          <div className="p-4 sm:p-6 text-left">
-            <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-2">
-              TRANSMISIÓN OFICIAL
+          <div className="p-5 sm:p-6 text-left hover:bg-white/[0.02] transition-colors">
+            <div className="text-[11px] font-sans font-semibold uppercase tracking-wider text-zinc-400 mb-2">
+              Calidad de señal
             </div>
-            <div className="text-xl sm:text-3xl font-black font-mono tracking-tight text-white leading-none">
+            <div className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-white leading-none">
               1080p{' '}
-              <span className="text-[10px] sm:text-xs font-bold text-red-400 bg-red-950/70 border border-red-800/60 px-1.5 py-0.5 rounded align-middle">
+              <span className="text-[10px] sm:text-xs font-bold text-red-300 bg-red-500/15 ring-1 ring-red-500/35 px-2 py-0.5 rounded-full align-middle">
                 60 FPS
               </span>
             </div>
-            <div className="text-[10px] sm:text-[11px] text-zinc-400 mt-2 font-mono">
-              Ultra HD en directo
+            <div className="text-xs text-zinc-400 mt-2 font-sans">
+              Alta definición en directo
             </div>
           </div>
 
           {/* Métrica 2 */}
-          <div className="p-4 sm:p-6 text-left">
-            <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-2">
-              COMIENZA
+          <div className="p-5 sm:p-6 text-left hover:bg-white/[0.02] transition-colors">
+            <div className="text-[11px] font-sans font-semibold uppercase tracking-wider text-zinc-400 mb-2">
+              Comienza
             </div>
             {featuredMatch && isFeaturedDateConfirmed && featuredMatch.date ? (
               <div className="space-y-1">
-                <div className="text-xs sm:text-sm font-bold text-zinc-300 font-mono tracking-wider">
+                <div className="text-xs font-semibold text-zinc-300 font-sans tracking-wide">
                   {new Date(featuredMatch.date)
                     .toLocaleDateString('es-AR', {
                       weekday: 'short',
@@ -504,43 +494,43 @@ export default async function HomePage() {
                     hour12: false,
                     timeZone: 'America/Argentina/Buenos_Aires',
                   })}{' '}
-                  <span className="text-xs sm:text-sm font-bold text-red-500">HS</span>
+                  <span className="text-xs sm:text-sm font-bold text-red-400">HS</span>
                 </div>
               </div>
             ) : (
-              <div className="text-xl sm:text-2xl font-black font-mono tracking-tight text-amber-400 leading-none">
-                {featuredMatch ? 'A CONFIRMAR' : 'PRÓXIMAMENTE'}
+              <div className="text-xl sm:text-2xl font-black font-display tracking-wide text-amber-300 leading-none">
+                {featuredMatch ? 'A Confirmar' : 'Próximamente'}
               </div>
             )}
-            <div className="text-[10px] sm:text-[11px] text-red-400 mt-2 font-mono flex items-center gap-1.5">
+            <div className="text-xs text-red-400 mt-2 font-sans font-medium flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping" />
               <span>{featuredMatch ? 'Transmisión en vivo' : 'Agenda oficial'}</span>
             </div>
           </div>
 
           {/* Métrica 3 */}
-          <div className="p-4 sm:p-6 text-left">
-            <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-2">
-              PASE DIGITAL
+          <div className="p-5 sm:p-6 text-left hover:bg-white/[0.02] transition-colors">
+            <div className="text-[11px] font-sans font-semibold uppercase tracking-wider text-zinc-400 mb-2">
+              Pase digital
             </div>
-            <div className="text-xl sm:text-3xl font-black font-mono tracking-tight text-white leading-none">
+            <div className="text-2xl sm:text-3xl font-black font-mono tracking-tight text-white leading-none">
               ${Number(featuredMatch?.price || 12000).toLocaleString('es-AR')}{' '}
-              <span className="text-xs font-bold text-red-500">ARS</span>
+              <span className="text-xs font-bold text-red-400">ARS</span>
             </div>
-            <div className="text-[10px] sm:text-[11px] text-zinc-400 mt-2 font-mono">
-              Sin abono mensual
+            <div className="text-xs text-zinc-400 mt-2 font-sans">
+              Pago único, sin abono
             </div>
           </div>
 
           {/* Métrica 4 */}
-          <div className="p-4 sm:p-6 text-left">
-            <div className="text-[9px] sm:text-[10px] font-mono uppercase tracking-widest text-zinc-500 mb-2">
-              ACCESO &amp; CONEXIÓN
+          <div className="p-5 sm:p-6 text-left hover:bg-white/[0.02] transition-colors">
+            <div className="text-[11px] font-sans font-semibold uppercase tracking-wider text-zinc-400 mb-2">
+              Acceso &amp; conexión
             </div>
-            <div className="text-xl sm:text-3xl font-black font-mono tracking-tight text-white leading-none">
+            <div className="text-2xl sm:text-3xl font-black font-display tracking-wide text-white leading-none">
               1 Pantalla
             </div>
-            <div className="text-[10px] sm:text-[11px] text-zinc-400 mt-2 font-mono">
+            <div className="text-xs text-zinc-400 mt-2 font-sans">
               Directo con tu email
             </div>
           </div>
@@ -550,19 +540,19 @@ export default async function HomePage() {
         {/* 3. CARTELERA DE OTROS ENCUENTROS                                               */}
         {/* ============================================================================== */}
         {otherMatches.length > 0 && (
-          <section className="space-y-4">
-            <div className="flex items-center justify-between px-1">
+          <section className="space-y-5">
+            <div className="flex items-end justify-between px-1">
               <div>
-                <div className="text-[9px] font-mono uppercase tracking-[0.2em] text-red-500 mb-1">
-                  AGENDA // TRANSMISIONES FUTURAS
+                <div className="text-[11px] font-sans font-bold uppercase tracking-[0.2em] text-red-400 mb-1">
+                  Agenda de transmisiones
                 </div>
-                <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight uppercase">
+                <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight uppercase">
                   Próximos Partidos en Cartelera
                 </h2>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {otherMatches.map((match) => {
                 const hasAccess = approvedMatchIds.has(match.id);
                 const isDateConfirmed = match.is_date_confirmed !== false && !!match.date;
@@ -571,14 +561,13 @@ export default async function HomePage() {
                 return (
                   <div
                     key={match.id}
-                    className="group bg-[#0c0c10] hover:bg-[#121218] border border-white/[0.07] hover:border-red-500/40 rounded-2xl p-4 flex flex-col justify-between transition-all duration-200 shadow-sm"
+                    className="group bg-gradient-to-b from-[#12121a] to-[#0c0c12] ring-1 ring-white/[0.08] hover:ring-red-500/40 rounded-2xl p-4 flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5 shadow-[0_10px_30px_rgba(0,0,0,0.4)]"
                   >
                     <div>
-                      {/* Miniatura compacta oficial con escudos reales */}
                       <Link
                         href={`/partido/${match.id}`}
                         prefetch={true}
-                        className="relative block w-full h-32 sm:h-36 rounded-xl overflow-hidden bg-black mb-3 border border-white/[0.08] group-hover:border-red-500/40 transition-colors shadow-inner"
+                        className="relative block w-full h-36 sm:h-40 rounded-xl overflow-hidden bg-black mb-4 ring-1 ring-white/[0.08] group-hover:ring-red-500/40 transition-all shadow-inner"
                       >
                         <MatchPoster
                           title={match.title}
@@ -587,27 +576,26 @@ export default async function HomePage() {
                           category={match.category}
                           size="card"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 group-hover:opacity-30 transition-opacity" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 group-hover:opacity-35 transition-opacity" />
 
-                        {/* Insignia sobre la miniatura */}
                         <div className="absolute top-2.5 left-2.5 z-20">
                           {isDateConfirmed ? (
-                            <span className="px-2 py-0.5 rounded bg-black/85 backdrop-blur-md border border-white/[0.1] text-[9px] font-mono text-white font-bold uppercase tracking-wider">
-                              OFICIAL
+                            <span className="px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md ring-1 ring-white/[0.14] text-[10px] font-sans text-white font-bold uppercase tracking-wider">
+                              Oficial
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded bg-amber-950/90 backdrop-blur-md border border-amber-600/70 text-[9px] font-mono text-amber-300 font-bold uppercase tracking-wider flex items-center gap-1">
-                              <Clock className="w-2.5 h-2.5" />
-                              A CONFIRMAR
+                            <span className="px-2.5 py-1 rounded-full bg-amber-950/90 backdrop-blur-md ring-1 ring-amber-500/40 text-[10px] font-sans text-amber-300 font-bold uppercase tracking-wider flex items-center gap-1">
+                              <Clock className="w-3 h-3" />
+                              A confirmar
                             </span>
                           )}
                         </div>
                       </Link>
 
-                      <div className="flex items-center justify-between mb-2 text-xs font-mono">
+                      <div className="flex items-center justify-between mb-2.5 text-xs">
                         {isDateConfirmed && matchDate ? (
-                          <div className="flex items-center gap-1.5 text-zinc-400 bg-white/[0.04] border border-white/[0.06] px-2 py-0.5 rounded-md text-[10px]">
-                            <Calendar className="w-3 h-3 text-red-500" />
+                          <div className="flex items-center gap-1.5 text-zinc-300 bg-white/[0.05] ring-1 ring-white/[0.07] px-2.5 py-1 rounded-full text-[11px] font-mono">
+                            <Calendar className="w-3 h-3 text-red-400" />
                             <span>
                               {matchDate.toLocaleDateString('es-AR', {
                                 day: '2-digit',
@@ -625,33 +613,33 @@ export default async function HomePage() {
                             </span>
                           </div>
                         ) : (
-                          <div className="flex items-center gap-1.5 text-amber-400 bg-amber-950/40 border border-amber-800/40 px-2 py-0.5 rounded-md text-[10px]">
-                            <Clock className="w-3 h-3 text-amber-500" />
-                            <span className="font-bold">FECHA A DEFINIR</span>
+                          <div className="flex items-center gap-1.5 text-amber-300 bg-amber-500/10 ring-1 ring-amber-500/25 px-2.5 py-1 rounded-full text-[11px] font-semibold">
+                            <Clock className="w-3 h-3 text-amber-400" />
+                            <span>Fecha a definir</span>
                           </div>
                         )}
 
-                        <span className="text-[9px] font-bold text-red-400 uppercase tracking-wider">
-                          TRANSMISIÓN OFICIAL
+                        <span className="text-[10px] font-sans font-bold text-red-400 uppercase tracking-wider">
+                          En vivo
                         </span>
                       </div>
 
-                      <h3 className="text-base font-black text-white group-hover:text-red-400 transition-colors leading-snug mb-1">
+                      <h3 className="text-lg font-black text-white group-hover:text-red-400 transition-colors leading-snug mb-1">
                         {match.title}
                       </h3>
-                      <p className="text-zinc-400 text-xs line-clamp-1 leading-relaxed mb-4 font-mono">
+                      <p className="text-zinc-400 text-xs line-clamp-2 leading-relaxed mb-4 font-sans">
                         {match.description || 'Transmisión oficial para toda la hinchada.'}
                       </p>
                     </div>
 
-                    <div className="pt-3 border-t border-white/[0.06] flex items-center justify-between">
+                    <div className="pt-3.5 border-t border-white/[0.07] flex items-center justify-between gap-3">
                       <div>
-                        <span className="text-[8px] uppercase font-mono tracking-widest text-zinc-500 block">
-                          Tarifa Pase
+                        <span className="text-[10px] font-sans text-zinc-500 block">
+                          Tarifa pase
                         </span>
-                        <span className="text-lg font-black font-mono text-white">
+                        <span className="text-xl font-black font-mono text-white">
                           ${Number(match.price || 12000).toLocaleString('es-AR')}{' '}
-                          <span className="text-xs text-red-500">ARS</span>
+                          <span className="text-xs text-red-400">ARS</span>
                         </span>
                       </div>
 
@@ -659,16 +647,16 @@ export default async function HomePage() {
                         <Link
                           href={`/partido/${match.id}`}
                           prefetch={true}
-                          className="flex items-center gap-1.5 px-4 py-2 rounded-lg font-black text-xs uppercase tracking-wider transition-all duration-200 active:scale-95 bg-white hover:bg-zinc-200 text-black"
+                          className="flex items-center gap-1.5 px-4 py-2 rounded-full font-bold text-xs tracking-wide transition-all duration-200 active:scale-95 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 text-white shadow-[0_4px_16px_rgba(220,38,38,0.35)]"
                         >
-                          <PlayCircle className="w-3.5 h-3.5 text-red-600" />
+                          <PlayCircle className="w-3.5 h-3.5" />
                           <span>Ver Partido</span>
                         </Link>
                       ) : isDateConfirmed ? (
                         <Link
                           href={`/partido/${match.id}`}
                           prefetch={true}
-                          className="flex items-center gap-1.5 px-4 py-2 rounded-lg font-black text-xs uppercase tracking-wider transition-all duration-200 active:scale-95 bg-white hover:bg-zinc-200 text-black"
+                          className="flex items-center gap-1.5 px-4 py-2 rounded-full font-bold text-xs tracking-wide transition-all duration-200 active:scale-95 bg-white hover:bg-zinc-200 text-black shadow-sm"
                         >
                           <ShoppingCart className="w-3.5 h-3.5 text-red-600" />
                           <span>Comprar</span>
@@ -677,7 +665,7 @@ export default async function HomePage() {
                         <Link
                           href={`/partido/${match.id}`}
                           prefetch={true}
-                          className="flex items-center gap-1.5 px-3 py-2 rounded-lg font-mono font-bold text-xs uppercase tracking-wider transition-all duration-200 bg-zinc-900 border border-amber-900/50 text-amber-400 hover:bg-zinc-800"
+                          className="flex items-center gap-1.5 px-3.5 py-2 rounded-full font-semibold text-xs transition-all duration-200 bg-white/[0.04] ring-1 ring-amber-500/30 text-amber-300 hover:bg-amber-500/10"
                         >
                           <Clock className="w-3 h-3" />
                           <span>A Confirmar</span>
@@ -691,29 +679,29 @@ export default async function HomePage() {
           </section>
         )}
 
-        {/* ============================================================================== */}
-        {/* 4. SPONSORS OFICIALES DE LA TRANSMISIÓN                                        */}
-        {/* ============================================================================== */}
+        {/* Sponsors Oficiales */}
         <SponsorsStrip />
 
-        {/* ============================================================================== */}
-        {/* 5. BANNER TÉCNICO INFORMATIVO                                                  */}
-        {/* ============================================================================== */}
-        <section className="bg-[#0c0c10] border border-white/[0.07] rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="space-y-1 text-center sm:text-left">
-            <h3 className="text-base font-black text-white flex items-center justify-center sm:justify-start gap-2">
-              <ShieldCheck className="w-4 h-4 text-red-500" />
-              <span>Transmisiones encriptadas con Cloudflare Stream</span>
-            </h3>
-            <p className="text-xs text-zinc-400 font-mono leading-relaxed">
-              Pase único por partido sin suscripción mensual obligatoria. Puedes comprar con tu email o registrar tu cuenta.
-            </p>
+        {/* Banner Técnico Informativo */}
+        <section className="bg-gradient-to-r from-[#111119] to-[#0c0c12] ring-1 ring-white/[0.08] rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row items-center justify-between gap-5 shadow-[0_12px_32px_rgba(0,0,0,0.4)]">
+          <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+            <div className="w-11 h-11 rounded-2xl bg-red-500/10 ring-1 ring-red-500/30 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-5 h-5 text-red-400" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-lg font-black text-white">
+                Transmisiones encriptadas con Cloudflare Stream
+              </h3>
+              <p className="text-xs sm:text-sm text-zinc-400 font-sans leading-relaxed">
+                Pase único por partido sin suscripción mensual obligatoria. Comprá con tu email o registrá tu cuenta.
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
             <Link
               href="/login"
-              className="px-4 py-2 bg-white/[0.06] hover:bg-white/[0.1] text-white text-xs font-mono font-bold rounded-lg border border-white/[0.08] transition"
+              className="px-5 py-2.5 bg-white/[0.07] hover:bg-white/[0.12] text-white text-xs font-semibold rounded-full ring-1 ring-white/[0.12] transition-all"
             >
               Crear Cuenta Opcional
             </Link>

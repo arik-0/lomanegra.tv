@@ -1,65 +1,79 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,700&family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --background: #08080a;
-  --background-deep: #050507;
-  --surface-card: #0c0c10;
-  --surface-hover: #14141c;
-  --border-subtle: rgba(255, 255, 255, 0.07);
-  --foreground: #ffffff;
-  --font-display: 'Barlow Condensed', 'Oswald', Impact, sans-serif;
-  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --background: #07070b;
+  --background-deep: #050508;
+  --surface-card: #0e0e14;
+  --surface-hover: #151520;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --foreground: #f4f4f5;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: var(--font-sans);
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   min-height: 100vh;
 }
 
 /* Tipografía de transmisión deportiva para titulares */
 h1, h2, h3, h4, .font-display {
-  font-family: var(--font-display);
-  letter-spacing: 0.025em;
+  font-family: var(--font-display), 'Oswald', Impact, sans-serif;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 
-/* Tipografía mono/técnica para badges, tags y métricas */
+/* Tipografía mono/técnica para marcadores, relojes y métricas */
 .font-mono {
-  font-family: var(--font-mono);
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-/* Scrollbar minimalista estilo forg1 */
+/* Scrollbar minimalista */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #08080a;
+  background: #07070b;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e1e24;
-  border-radius: 3px;
+  background: #22222c;
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #dc2626;
 }
 
+/* Superficies Broadcast Premium */
+.broadcast-card {
+  background: linear-gradient(160deg, rgba(22, 22, 32, 0.92), rgba(11, 11, 17, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.broadcast-card:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.stadium-glow {
+  background: radial-gradient(ellipse 65% 50% at 50% 0%, rgba(220, 38, 38, 0.16), transparent 70%);
+}
+
 /* Efecto de resplandor sutil para acentos */
 .forg1-glow {
-  box-shadow: 0 0 35px -5px rgba(220, 38, 38, 0.25);
+  box-shadow: 0 0 35px -5px rgba(220, 38, 38, 0.28);
 }
 
 .forg1-card {
-  background: #0c0c10;
+  background: #0e0e14;
   border: 1px solid var(--border-subtle);
   border-radius: 1.5rem;
+}
+
+.forg1-card:hover {
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 /* Marquesina de propaganda en movimiento */
@@ -80,8 +94,4 @@ h1, h2, h3, h4, .font-display {
 
 .animate-marquee:hover {
   animation-play-state: paused;
-}
-
-.forg1-card:hover {
-  border-color: rgba(255, 255, 255, 0.16);
 }

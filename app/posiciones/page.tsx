@@ -235,19 +235,20 @@ export default function PosicionesPage() {
   });
 
   return (
-    <main className="min-h-screen bg-[#0d0e12] text-white px-3 py-6 sm:px-6 lg:px-8 font-mono">
-      <div className="max-w-7xl mx-auto space-y-8">
+    <main className="relative min-h-screen bg-[#07070b] text-white px-3 py-6 sm:px-6 lg:px-8 overflow-x-clip">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[360px] stadium-glow -z-0" />
+      <div className="relative z-10 max-w-7xl mx-auto space-y-6 sm:space-y-8">
         {/* ============================================================================== */}
         {/* SELECTOR MAESTRO: LIGA DEPORTIVA DEL SUR (BYD) VS BONUS PRIMERA DIVISIÓN AFA   */}
         {/* ============================================================================== */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-2 rounded-2xl bg-[#12131a] border border-zinc-800 shadow-xl">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-1.5 rounded-full bg-[#0e0e15]/90 backdrop-blur-md ring-1 ring-white/[0.08] shadow-[0_12px_32px_rgba(0,0,0,0.45)]">
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setMainTab('liga-regional')}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition ${
+              className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold tracking-wide transition-all ${
                 mainTab === 'liga-regional'
-                  ? 'bg-red-600 text-white shadow-lg shadow-red-950/60'
-                  : 'text-zinc-400 hover:text-white hover:bg-zinc-900/60'
+                  ? 'bg-gradient-to-r from-red-600 to-red-500 text-white shadow-[0_6px_20px_rgba(220,38,38,0.35)]'
+                  : 'text-zinc-400 hover:text-white hover:bg-white/[0.06]'
               }`}
             >
               <Shield className="w-4 h-4" />
@@ -256,7 +257,7 @@ export default function PosicionesPage() {
 
             <button
               onClick={() => setMainTab('primera-afa')}
-              className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition ${
+              className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold tracking-wide transition-all ${
                 mainTab === 'primera-afa'
                   ? 'bg-emerald-500 text-black font-black shadow-lg shadow-emerald-950/60'
                   : 'text-emerald-400 hover:text-white hover:bg-emerald-950/30'
@@ -278,8 +279,8 @@ export default function PosicionesPage() {
             {/* ============================================================================== */}
             {/* 1. CABECERA Y SELECTORES PRINCIPALES (AÑO, TORNEO, CATEGORÍA)                */}
             {/* ============================================================================== */}
-            <div className="bg-[#12131a] border border-zinc-800/90 rounded-3xl p-5 sm:p-7 shadow-xl space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800/80 pb-5">
+            <div className="bg-gradient-to-br from-[#12121b] via-[#0d0d14] to-[#0a0a10] ring-1 ring-white/[0.09] rounded-[28px] p-5 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.55)] space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.07] pb-5">
             <div>
               <Link
                 href="/"
@@ -318,7 +319,7 @@ export default function PosicionesPage() {
             {/* Selectores Superiores: AÑO + PRIMERO / SEGUNDO (Según boceto) */}
             <div className="flex flex-wrap items-center gap-2.5">
               {/* Selector de Año */}
-              <div className="flex items-center gap-1 bg-[#181922] border border-zinc-800 rounded-xl px-3 py-1.5 text-xs">
+              <div className="flex items-center gap-1.5 bg-white/[0.05] ring-1 ring-white/[0.09] rounded-full px-3.5 py-2 text-xs">
                 <Calendar className="w-3.5 h-3.5 text-red-500" />
                 <span className="text-zinc-500 text-[10px] uppercase font-bold">Año:</span>
                 <select
@@ -333,7 +334,7 @@ export default function PosicionesPage() {
               </div>
 
               {/* Selector Torneo Apertura vs Torneo Clausura */}
-              <div className="flex items-center p-1 rounded-xl bg-[#181922] border border-zinc-800">
+              <div className="flex items-center p-1 rounded-full bg-white/[0.05] ring-1 ring-white/[0.09]">
                 <button
                   onClick={() => setSelectedTorneo('apertura')}
                   className={`px-3.5 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition ${
@@ -360,7 +361,7 @@ export default function PosicionesPage() {
 
           {/* Selector de Deporte: FÚTBOL vs HOCKEY */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-            <div className="flex items-center gap-2 p-1 rounded-2xl bg-[#181922] border border-zinc-800 w-fit">
+            <div className="flex items-center gap-1.5 p-1 rounded-full bg-white/[0.05] ring-1 ring-white/[0.09] w-fit">
               <button
                 onClick={() => {
                   setSelectedDeporte('futbol');

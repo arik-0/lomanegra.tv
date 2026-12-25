@@ -2,14 +2,16 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { LogOut, User as UserIcon, Radio, Trophy, Youtube, Instagram, Camera, Menu, Smartphone } from 'lucide-react';
+import { LogOut, User as UserIcon, Trophy, Youtube, Instagram, Camera, Menu, Smartphone } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import UserProfileModal from '@/components/UserProfileModal';
 import { useSidebar } from '@/components/AppLayoutWrapper';
 
 export default function Navbar() {
+  const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
@@ -94,18 +96,25 @@ export default function Navbar() {
     window.location.href = '/';
   };
 
+  const navLinkClass = (active: boolean) =>
+    `flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${
+      active
+        ? 'bg-white/[0.11] text-white ring-1 ring-white/[0.16] shadow-sm'
+        : 'text-zinc-300 hover:text-white hover:bg-white/[0.06]'
+    }`;
+
   return (
-    <header className="sticky top-0 z-40 bg-[#101116]/95 backdrop-blur-md border-b border-zinc-800/80 h-14 flex items-center shadow-[0_4px_24px_rgba(0,0,0,0.45)]">
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+    <header className="sticky top-0 z-40 bg-[#09090e]/80 backdrop-blur-xl border-b border-white/[0.08] h-16 flex items-center shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         {/* Logotipo Oficial y Menú Hamburguesa */}
         <div className="flex items-center gap-2.5 lg:hidden">
           <button
             onClick={toggleSidebar}
-            className="p-2 rounded-xl text-zinc-400 hover:text-white bg-[#181920] hover:bg-[#20222a] border border-zinc-800 transition shadow-sm"
+            className="p-2 rounded-full text-zinc-300 hover:text-white bg-white/[0.06] hover:bg-white/[0.12] ring-1 ring-white/[0.08] transition-all"
             aria-label="Abrir menú"
             title="Abrir menú de navegación"
           >
-            <Menu className="w-4 h-4 text-zinc-300" />
+            <Menu className="w-4 h-4" />
           </button>
 
           <Link href="/" className="flex items-center gap-2.5 group">
@@ -126,42 +135,42 @@ export default function Navbar() {
         </div>
 
         {/* Enlaces de Cabecera en Desktop */}
-        <div className="hidden lg:flex items-center gap-4 text-[11px] font-mono uppercase tracking-wider text-zinc-400">
-          <div className="flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#181920] border border-red-900/50 text-red-400 shadow-sm">
+        <div className="hidden lg:flex items-center gap-2.5">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-red-500/10 ring-1 ring-red-500/30 text-red-400 text-[11px] font-bold tracking-wide uppercase">
             <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-            <span className="font-bold">TRANSMISIÓN EN VIVO</span>
+            <span>En Vivo</span>
           </div>
 
-          <Link
-            href="/posiciones"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#181920] hover:bg-[#20222a] border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white transition-all shadow-sm"
-          >
-            <Trophy className="w-3.5 h-3.5 text-amber-400" />
-            <span>Tablas & Play-Offs</span>
-          </Link>
+          <nav className="flex items-center gap-1 ml-1">
+            <Link href="/posiciones" className={navLinkClass(pathname === '/posiciones')}>
+              <Trophy className="w-3.5 h-3.5 text-amber-400" />
+              <span>Tablas &amp; Play-Offs</span>
+            </Link>
 
-          <Link
-            href="/galeria"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#181920] hover:bg-[#20222a] border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white transition-all shadow-sm group"
-          >
-            <Camera className="w-3.5 h-3.5 text-red-400 group-hover:scale-110 transition-transform" />
-            <span>Galería</span>
-          </Link>
+            <Link href="/galeria" className={navLinkClass(pathname === '/galeria')}>
+              <Camera className="w-3.5 h-3.5 text-red-400" />
+              <span>Galería</span>
+            </Link>
 
-          <Link
-            href="/app"
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-950/30 hover:bg-red-900/40 border border-red-800/50 text-red-300 hover:text-white transition-all shadow-sm"
-          >
-            <Smartphone className="w-3.5 h-3.5 text-red-400" />
-            <span>App Móvil &amp; TV</span>
-          </Link>
+            <Link
+              href="/app"
+              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-200 ${
+                pathname === '/app'
+                  ? 'bg-red-500/20 text-white ring-1 ring-red-500/45'
+                  : 'bg-red-500/10 hover:bg-red-500/20 text-red-300 hover:text-white ring-1 ring-red-500/25'
+              }`}
+            >
+              <Smartphone className="w-3.5 h-3.5 text-red-400" />
+              <span>App Móvil &amp; TV</span>
+            </Link>
+          </nav>
 
-          <div className="flex items-center gap-2 pl-2 border-l border-zinc-800">
+          <div className="flex items-center gap-1.5 pl-3 ml-1 border-l border-white/[0.08]">
             <a
               href="https://www.youtube.com/@PasionlomonegraByN"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 p-1.5 rounded-lg bg-[#181920] hover:bg-[#20222a] border border-zinc-800/80 text-zinc-400 hover:text-red-500 transition shadow-sm"
+              className="p-2 rounded-full bg-white/[0.04] hover:bg-red-500/15 ring-1 ring-white/[0.07] hover:ring-red-500/30 text-zinc-400 hover:text-red-400 transition-all"
               title="Canal Oficial de YouTube"
             >
               <Youtube className="w-4 h-4" />
@@ -170,7 +179,7 @@ export default function Navbar() {
               href="https://www.instagram.com/pasion_lomonegra?igsi=ejZkcWJlejZ1NXU0"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 p-1.5 rounded-lg bg-[#181920] hover:bg-[#20222a] border border-zinc-800/80 text-zinc-400 hover:text-pink-500 transition shadow-sm"
+              className="p-2 rounded-full bg-white/[0.04] hover:bg-pink-500/15 ring-1 ring-white/[0.07] hover:ring-pink-500/30 text-zinc-400 hover:text-pink-400 transition-all"
               title="Instagram Oficial"
             >
               <Instagram className="w-4 h-4" />
@@ -179,30 +188,30 @@ export default function Navbar() {
         </div>
 
         {/* Acciones de Usuario */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           {!loading && (
             <>
               {user ? (
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setIsProfileOpen(true)}
-                    className="flex items-center gap-2 text-xs font-mono text-zinc-300 hover:text-white bg-[#181920] hover:bg-[#22242e] border border-zinc-800 hover:border-zinc-700 px-3 py-1.5 rounded-lg shadow-sm transition group cursor-pointer"
+                    className="flex items-center gap-2 text-xs text-zinc-200 hover:text-white bg-white/[0.06] hover:bg-white/[0.11] ring-1 ring-white/[0.1] px-3.5 py-1.5 rounded-full transition-all group cursor-pointer"
                     title="Ver puntos de visualización y pases adquiridos"
                   >
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                    <UserIcon className="w-3.5 h-3.5 text-red-500 group-hover:scale-110 transition-transform shrink-0" />
-                    <span className="truncate max-w-[110px] sm:max-w-[150px] font-bold">{user.email}</span>
-                    <span className="hidden sm:inline-flex items-center text-[10px] text-amber-400 bg-amber-950/60 border border-amber-800/80 px-1.5 py-0.5 rounded font-black shrink-0">
+                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                    <UserIcon className="w-3.5 h-3.5 text-red-400 group-hover:scale-110 transition-transform shrink-0" />
+                    <span className="truncate max-w-[110px] sm:max-w-[150px] font-semibold">{user.email}</span>
+                    <span className="hidden sm:inline-flex items-center text-[10px] font-mono text-amber-300 bg-amber-500/15 ring-1 ring-amber-500/30 px-2 py-0.5 rounded-full font-bold shrink-0">
                       ★ 1.450 pts
                     </span>
                   </button>
 
                   <button
                     onClick={handleSignOut}
-                    className="flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-lg bg-[#181920] hover:bg-[#22242e] text-zinc-300 hover:text-white border border-zinc-800 transition shadow-sm"
+                    className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] text-zinc-300 hover:text-white ring-1 ring-white/[0.09] transition-all"
                     title="Cerrar sesión"
                   >
-                    <LogOut className="w-3.5 h-3.5 text-red-500" />
+                    <LogOut className="w-3.5 h-3.5 text-red-400" />
                     <span className="hidden sm:inline">Salir</span>
                   </button>
 
@@ -217,7 +226,7 @@ export default function Navbar() {
                 <div className="flex items-center gap-2">
                   <Link
                     href="/login"
-                    className="text-xs font-black uppercase tracking-wider px-3.5 py-1.5 rounded-lg bg-white hover:bg-zinc-200 text-black shadow-[0_2px_12px_rgba(255,255,255,0.15)] transition"
+                    className="text-xs font-bold tracking-wide px-4 py-2 rounded-full bg-white hover:bg-zinc-200 text-black shadow-[0_4px_20px_rgba(255,255,255,0.18)] transition-all active:scale-95"
                   >
                     Iniciar Sesión
                   </Link>

@@ -149,12 +149,12 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
 
       {/* 2. Sidebar Lateral (Drawer responsive: 88vw en móvil, 270px fijo en desktop) */}
       <aside
-        className={`fixed top-0 left-0 z-[70] h-[100dvh] w-[88vw] max-w-[340px] sm:w-[320px] lg:w-[270px] bg-[#0f1015] border-r border-zinc-800/80 flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-0 left-0 z-[70] h-[100dvh] w-[88vw] max-w-[340px] sm:w-[320px] lg:w-[270px] bg-[#0a0a10]/95 backdrop-blur-xl border-r border-white/[0.07] flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 ${
           isOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'
         }`}
       >
         {/* Header de Marca con botón cerrar en móvil */}
-        <div className="p-4 border-b border-zinc-800/80 flex items-center justify-between bg-[#12131a] shrink-0">
+        <div className="p-4 border-b border-white/[0.07] flex items-center justify-between bg-gradient-to-b from-[#12121b] to-[#0c0c13] shrink-0">
           <Link href="/" onClick={handleLinkClick} className="flex items-center gap-2.5 group">
             <div className="w-9 h-9 relative flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
               <Image
@@ -170,8 +170,8 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
                 <span className="text-white">PASIÓN</span>
                 <span className="text-red-500 ml-1">LOMONEGRA</span>
               </div>
-              <div className="text-[8px] font-mono uppercase tracking-[0.2em] text-zinc-500 mt-1">
-                TRANSMISIÓN // EN VIVO
+              <div className="text-[10px] font-sans font-medium text-zinc-400 mt-1">
+                Streaming Oficial en Vivo
               </div>
             </div>
           </Link>
