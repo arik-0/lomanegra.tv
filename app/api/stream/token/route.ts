@@ -6,6 +6,7 @@ import { supabaseAdmin } from '@/lib/supabase/admin';
 import { generateStreamToken } from '@/lib/cloudflare';
 import { getStoredMatches } from '@/lib/adminStore';
 import { verifyAdminSession } from '@/lib/adminAuth';
+import { GUEST_SESSION_COOKIE, verifyGuestSessionToken } from '@/lib/guestSession';
 
 export async function POST(req: Request) {
   try {
@@ -85,6 +86,9 @@ export async function POST(req: Request) {
 
         // 3. Verificación de Autorización Resiliente (Operador Admin o Compra Aprobada)
         const cookieStore = cookies();
+        const signedGuestEmail = verifyGuestSessionToken(
+          cookieStore.get(GUEST_SESSION_COOKIE)?.value
+        );
         const cookieEmail = cookieStore.get('lomonegro_user_email')?.value?.toLowerCase().trim();
         const cleanGuestEmail = guestEmail?.toLowerCase().trim();
 
@@ -104,7 +108,8 @@ export async function POST(req: Request) {
             );
           }
 
-          const checkEmail = cleanGuestEmail || cookieEmail || user?.email?.toLowerCase().trim();
+          const checkEmail =
+            signedGuestEmail || cleanGuestEmail || cookieEmail || user?.email?.toLowerCase().trim();
           let q = supabaseAdmin
             .from('purchases')
             .select('id, status, match_id')
@@ -137,7 +142,8 @@ export async function POST(req: Request) {
         }
 
         // Registrar sesión activa
-        const effectiveEmail = cleanGuestEmail || cookieEmail || user?.email?.toLowerCase().trim();
+        const effectiveEmail =
+          signedGuestEmail || cleanGuestEmail || cookieEmail || user?.email?.toLowerCase().trim();
         if (user && isValidUUID(user.id)) {
           sessionUserKey = user.id;
         } else if (effectiveEmail) {

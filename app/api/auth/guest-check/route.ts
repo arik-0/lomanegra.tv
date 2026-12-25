@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies, headers } from 'next/headers';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { setGuestSessionCookie } from '@/lib/guestSession';
 
 interface RateLimitRecord {
   count: number;
@@ -121,6 +122,7 @@ export async function POST(req: Request) {
       maxAge: 60 * 60 * 24 * 30,
       path: '/',
     });
+    setGuestSessionCookie(cookieStore, cleanEmail);
 
     return NextResponse.json({
       hasAccess: true,

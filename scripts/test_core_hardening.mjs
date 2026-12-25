@@ -97,4 +97,48 @@ test('Hardened endpoints preserve fail-closed guards', () => {
 
   const upload = fs.readFileSync(path.join(root, 'app/api/admin/upload/route.ts'), 'utf8');
   assert.equal(upload.includes('MAX_BASE64_FALLBACK_BYTES'), true, 'upload must cap base64 fallback');
+
+  const apiFiles = walkFiles(path.join(root, 'app/api'));
+  for (const file of apiFiles) {
+    const src = fs.readFileSync(file, 'utf8');
+    const rel = path.relative(root, file);
+    assert.equal(src.includes('auth.admin.listUsers('), false, `auth.admin.listUsers() found in ${rel}`);
+  }
+});
+
+test('Guest session signed HMAC token format and validation', () => {
+  const secret = 'test-guest-secret-key-xyz';
+
+  function createGuestToken(email, ttlMs) {
+    const cleanEmail = email.toLowerCase().trim();
+    const encoded = Buffer.from(cleanEmail, 'utf8').toString('base64url');
+    const expMs = Date.now() + ttlMs;
+    const payload = `g1.${encoded}.${expMs}`;
+    const sig = crypto.createHmac('sha256', secret).update(payload).digest('hex');
+    return `${payload}.${sig}`;
+  }
+
+  function verifyGuestToken(token) {
+    if (!token) return null;
+    const parts = token.split('.');
+    if (parts.length !== 4) return null;
+    const [version, encodedEmail, expStr, providedSig] = parts;
+    if (version !== 'g1' || !/^\d+$/.test(expStr)) return null;
+    if (Date.now() >= Number(expStr)) return null;
+    const expectedSig = crypto.createHmac('sha256', secret).update(`${version}.${encodedEmail}.${expStr}`).digest('hex');
+    const a = Buffer.from(providedSig, 'hex');
+    const b = Buffer.from(expectedSig, 'hex');
+    if (a.length === 0 || a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+    const email = Buffer.from(encodedEmail, 'base64url').toString('utf8').toLowerCase().trim();
+    return email && email.includes('@') ? email : null;
+  }
+
+  const valid = createGuestToken('Hincha@Ejemplo.COM', 60_000);
+  assert.equal(verifyGuestToken(valid), 'hincha@ejemplo.com');
+
+  const tampered = valid.slice(0, -1) + (valid.endsWith('0') ? '1' : '0');
+  assert.equal(verifyGuestToken(tampered), null);
+
+  const expired = createGuestToken('hincha@ejemplo.com', -1000);
+  assert.equal(verifyGuestToken(expired), null);
 });

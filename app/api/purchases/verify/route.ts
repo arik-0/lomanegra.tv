@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { MercadoPagoConfig, Payment } from 'mercadopago';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { setGuestSessionCookie } from '@/lib/guestSession';
 
 function getMpClient(): MercadoPagoConfig {
   const token = (process.env.MP_ACCESS_TOKEN || '').trim();
@@ -77,6 +78,7 @@ export async function POST(req: Request) {
             maxAge: 60 * 60 * 24 * 30,
             path: '/',
           });
+          setGuestSessionCookie(cookieStore, buyerEmail);
 
           return NextResponse.json({
             approved: true,
@@ -169,6 +171,7 @@ export async function POST(req: Request) {
             maxAge: 60 * 60 * 24 * 30,
             path: '/',
           });
+          setGuestSessionCookie(cookieStore, payerEmail);
 
           return NextResponse.json({
             approved: true,

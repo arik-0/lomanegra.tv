@@ -41,6 +41,8 @@ import {
 } from 'lucide-react';
 import AdminGalleryManager from '@/components/admin/AdminGalleryManager';
 import AdminClubsManager from '@/components/admin/AdminClubsManager';
+import AdminLoginScreen from '@/components/admin/AdminLoginScreen';
+import AdminGoleadoresTab from '@/components/admin/AdminGoleadoresTab';
 import {
   TournamentStandings,
   defaultStandings,
@@ -1260,63 +1262,13 @@ export default function AdminPage() {
   // ==============================================================================
   if (!isAuthenticated) {
     return (
-      <main className="min-h-screen bg-[#0d0e12] text-white flex items-center justify-center p-4 font-mono">
-        <div className="w-full max-w-md bg-[#12131a] border border-zinc-800 rounded-3xl p-8 shadow-2xl space-y-6">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-red-950/60 border border-red-800/60 flex items-center justify-center text-red-500">
-              <Lock className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-xl font-black uppercase text-white tracking-wider">
-                Panel de Control
-              </h1>
-              <div className="text-xs text-zinc-400">
-                Pasión Lomonegra // Operaciones
-              </div>
-            </div>
-          </div>
-
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div>
-              <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">
-                Clave de Acceso
-              </label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
-                className="w-full bg-[#181922] border border-zinc-800 focus:border-red-500 rounded-xl px-4 py-3 text-sm text-white focus:outline-none transition"
-              />
-            </div>
-
-            {loginError && (
-              <div className="p-3 rounded-xl bg-red-950/50 border border-red-800/80 text-red-400 text-xs flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
-                <span>{loginError}</span>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loginLoading}
-              className="w-full py-3.5 bg-red-600 hover:bg-red-700 text-white rounded-xl font-black text-xs uppercase tracking-wider transition shadow-lg shadow-red-950/50 flex items-center justify-center gap-2"
-            >
-              {loginLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <span>Ingresar al Dashboard</span>}
-            </button>
-
-            <p className="text-[11px] text-zinc-500 text-center pt-2">
-              Autenticación protegida con encriptación PBKDF2 SHA-512.
-            </p>
-          </form>
-
-          <div className="pt-4 border-t border-zinc-800/80 text-center">
-            <Link href="/" className="text-xs text-zinc-500 hover:text-white transition">
-              &larr; Volver al sitio principal
-            </Link>
-          </div>
-        </div>
-      </main>
+      <AdminLoginScreen
+        password={password}
+        setPassword={setPassword}
+        authError={loginError}
+        authLoading={loginLoading}
+        onSubmit={handleLogin}
+      />
     );
   }
 
@@ -3004,135 +2956,15 @@ export default function AdminPage() {
             </div>
 
             {/* MÓDULO 3: GOLEADORES DE BLANCO Y NEGRO (DIVIDIDO POR CATEGORÍAS) */}
-            <div className="bg-[#12131a] border border-zinc-800/90 rounded-3xl p-6 shadow-xl space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-800 pb-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <Flame className="w-4 h-4 text-red-500" />
-                    <h3 className="text-sm font-black text-white uppercase tracking-wider">
-                      Goleadores de Blanco y Negro ({standings.goleadores.length} Registrados)
-                    </h3>
-                  </div>
-                  <p className="text-[10px] text-zinc-400 mt-0.5">
-                    Artilleros oficiales agrupados por división. Sin registro de partidos jugados.
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  {/* Selector de categoría en el admin */}
-                  <div className="flex items-center p-1 rounded-xl bg-[#181922] border border-zinc-800">
-                    {['Todas', 'Primera', 'Reserva', 'Tercera División', 'Cuarta División', 'Quinta División'].map((cat) => (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => setAdminGoleadorCategory(cat)}
-                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase transition ${
-                          adminGoleadorCategory === cat
-                            ? 'bg-red-600 text-white shadow-md'
-                            : 'text-zinc-400 hover:text-white'
-                        }`}
-                      >
-                        {cat.replace(' División', '')}
-                      </button>
-                    ))}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={handleSortGoleadores}
-                    className="flex items-center gap-1 px-3 py-1.5 bg-amber-950/60 hover:bg-amber-900/80 border border-amber-800/70 text-amber-300 rounded-xl text-xs font-bold transition shadow-sm"
-                    title="Ordenar goleadores de mayor a menor cantidad de goles"
-                  >
-                    <ArrowDownWideNarrow className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Ordenar por Goles</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleAddGoleador}
-                    className="flex items-center gap-1 px-3 py-1.5 bg-red-950/60 hover:bg-red-900/80 border border-red-800/70 text-white rounded-xl text-xs font-bold transition shadow-sm"
-                  >
-                    <Plus className="w-3.5 h-3.5 text-red-400" />
-                    <span>Añadir Goleador</span>
-                  </button>
-                </div>
-              </div>
-
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs font-mono">
-                  <thead>
-                    <tr className="text-zinc-500 text-[10px] uppercase font-bold border-b border-zinc-800">
-                      <th className="py-2 px-2 w-10 text-center">#</th>
-                      <th className="py-2 px-3 min-w-[200px]">Jugador de Blanco y Negro</th>
-                      <th className="py-2 px-3 w-48">División / Categoría</th>
-                      <th className="py-2 px-3 text-center w-28 text-white font-black bg-zinc-800/30">Goles</th>
-                      <th className="py-2 px-2 text-center w-10"></th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-zinc-800/40">
-                    {standings.goleadores
-                      .filter((g) => {
-                        if (adminGoleadorCategory === 'Todas') return true;
-                        const filterCat = adminGoleadorCategory.toLowerCase();
-                        const gCat = g.category.toLowerCase();
-                        if (filterCat === 'primera') {
-                          return gCat.includes('primera') || gCat.includes('mayor');
-                        }
-                        return gCat.includes(filterCat);
-                      })
-                      .sort((a, b) => {
-                        const diff = (Number(b.goals) || 0) - (Number(a.goals) || 0);
-                        if (diff !== 0) return diff;
-                        return (a.name || '').localeCompare(b.name || '');
-                      })
-                      .map((g, idx) => (
-                        <tr key={g.id} className="hover:bg-zinc-800/30">
-                          <td className="py-2.5 px-2 text-center font-bold text-zinc-500">{idx + 1}</td>
-                          <td className="py-2.5 px-3">
-                            <input
-                              type="text"
-                              value={g.name}
-                              onChange={(e) => handleUpdateGoleador(g.id, 'name', e.target.value)}
-                              className="w-full bg-[#12131a] border border-zinc-800 rounded px-2.5 py-1 text-xs text-white font-bold focus:outline-none"
-                            />
-                          </td>
-                          <td className="py-2.5 px-3">
-                            <select
-                              value={g.category === 'Fútbol Mayor' ? 'Primera' : g.category}
-                              onChange={(e) => handleUpdateGoleador(g.id, 'category', e.target.value)}
-                              className="w-full bg-[#12131a] border border-zinc-800 rounded px-2 py-1 text-xs text-zinc-200 focus:outline-none"
-                            >
-                              <option value="Primera">Primera</option>
-                              <option value="Reserva">Reserva</option>
-                              <option value="Tercera División">Tercera División</option>
-                              <option value="Cuarta División">Cuarta División</option>
-                              <option value="Quinta División">Quinta División</option>
-                            </select>
-                          </td>
-                          <td className="py-2.5 px-3 text-center">
-                            <input
-                              type="number"
-                              value={g.goals}
-                              onChange={(e) => handleUpdateGoleador(g.id, 'goals', Number(e.target.value))}
-                              className="w-16 text-center bg-[#12131a] border border-zinc-800 rounded px-1 py-1 text-xs font-black text-red-400 focus:outline-none"
-                            />
-                          </td>
-                          <td className="py-2.5 px-2 text-center">
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteGoleador(g.id)}
-                              className="text-zinc-600 hover:text-red-400 transition"
-                              title="Eliminar artillero"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+            <AdminGoleadoresTab
+              goleadores={standings.goleadores}
+              selectedCategory={adminGoleadorCategory}
+              onSelectCategory={setAdminGoleadorCategory}
+              onSort={handleSortGoleadores}
+              onAdd={handleAddGoleador}
+              onUpdate={handleUpdateGoleador}
+              onDelete={handleDeleteGoleador}
+            />
           </div>
         )}
 
