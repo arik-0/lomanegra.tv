@@ -68,17 +68,17 @@ function useMatchTimer(targetDate: string | null, isDateConfirmed: boolean) {
   const isConfirmed = isDateConfirmed && !!targetDate;
   const isLive = isConfirmed && timeLeft.isPast && mounted;
 
-  let badgeText = 'PRÓXIMA TRANSMISIÓN EN VIVO';
+  let badgeText = 'Próxima transmisión en vivo';
   if (!isConfirmed) {
-    badgeText = 'EVENTO A CONFIRMAR // SEÑAL EN ESPERA';
+    badgeText = 'Evento a confirmar · Señal en espera';
   } else if (isLive) {
-    badgeText = 'EN DIRECTO';
+    badgeText = 'En directo';
   } else {
     const hours = timeLeft.diffMs / (1000 * 60 * 60);
     if (hours <= 1) {
-      badgeText = 'COMIENZA EN BREVE // TRANSMISIÓN EN VIVO';
+      badgeText = 'Comienza en breve · Transmisión en vivo';
     } else {
-      badgeText = 'PRÓXIMA TRANSMISIÓN EN VIVO';
+      badgeText = 'Próxima transmisión en vivo';
     }
   }
 
@@ -92,21 +92,21 @@ export function MatchHeroBadge({ targetDate, isDateConfirmed }: MatchStatusProps
   return (
     <div className="flex flex-wrap items-center gap-2.5">
       <div
-        className={`inline-flex items-center gap-2 px-3 py-1 rounded-md text-[10px] font-mono font-black uppercase tracking-wider transition-all duration-300 ${
+        className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-sans font-semibold tracking-wide transition-all duration-300 ${
           isLive
-            ? 'bg-red-600/90 text-white animate-pulse'
+            ? 'bg-red-600 text-white shadow-[0_0_20px_rgba(220,38,38,0.5)] animate-pulse'
             : !isConfirmed
-            ? 'bg-amber-950/70 border border-amber-700/80 text-amber-400'
-            : 'bg-red-950/70 border border-red-700/80 text-red-400'
+            ? 'bg-amber-500/10 ring-1 ring-amber-500/30 text-amber-300'
+            : 'bg-red-500/15 ring-1 ring-red-500/35 text-red-300'
         }`}
       >
         <span
-          className={`w-1.5 h-1.5 rounded-full ${
+          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
             isLive
               ? 'bg-white animate-ping'
               : !isConfirmed
               ? 'bg-amber-400'
-              : 'bg-red-500 animate-ping'
+              : 'bg-red-400 animate-ping'
           }`}
         />
         <span>{badgeText}</span>
@@ -122,9 +122,9 @@ export function MatchHeroCountdown({ targetDate, isDateConfirmed }: MatchStatusP
   if (!isConfirmed) {
     return (
       <div className="pt-1">
-        <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-950/40 border border-amber-800/50 text-amber-400 text-xs font-mono">
-          <Clock className="w-4 h-4 text-amber-400" />
-          <span>FECHA Y HORARIO A CONFIRMAR POR LA LIGA</span>
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/10 ring-1 ring-amber-500/25 text-amber-300 text-xs font-sans font-medium">
+          <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          <span>Fecha y horario a confirmar por la liga</span>
         </div>
       </div>
     );
@@ -133,9 +133,9 @@ export function MatchHeroCountdown({ targetDate, isDateConfirmed }: MatchStatusP
   if (isLive) {
     return (
       <div className="pt-1">
-        <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-red-950/60 border border-red-700/80 text-red-400 text-xs font-mono font-bold">
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-500/15 ring-1 ring-red-500/35 text-red-300 text-xs font-sans font-semibold">
           <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
-          <span>SEÑAL EN TRANSMISIÓN DIRECTA EN EL PLAYER</span>
+          <span>Señal en transmisión directa en el reproductor</span>
         </div>
       </div>
     );
@@ -143,44 +143,44 @@ export function MatchHeroCountdown({ targetDate, isDateConfirmed }: MatchStatusP
 
   return (
     <div className="pt-1">
-      <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-500 block mb-2">
-        Comienza en:
+      <span className="text-[11px] font-sans font-medium text-zinc-400 block mb-2">
+        Comienza en
       </span>
       <div className="flex items-center gap-2 sm:gap-2.5 text-center font-mono">
         {timeLeft.days > 0 && (
-          <div className="bg-[#0c0c10] border border-white/[0.08] rounded-xl px-3 py-2 min-w-[56px] shadow-sm">
+          <div className="bg-white/[0.04] ring-1 ring-white/[0.09] rounded-2xl px-3.5 py-2.5 min-w-[58px] backdrop-blur-sm">
             <span className="block text-xl sm:text-2xl font-black tabular-nums text-white leading-none">
               {String(timeLeft.days).padStart(2, '0')}
             </span>
-            <span className="text-[9px] uppercase tracking-widest text-zinc-500 mt-1 block">
-              DÍAS
+            <span className="text-[9px] font-sans font-semibold uppercase tracking-widest text-zinc-400 mt-1 block">
+              Días
             </span>
           </div>
         )}
-        <div className="bg-[#0c0c10] border border-white/[0.08] rounded-xl px-3 py-2 min-w-[56px] shadow-sm">
+        <div className="bg-white/[0.04] ring-1 ring-white/[0.09] rounded-2xl px-3.5 py-2.5 min-w-[58px] backdrop-blur-sm">
           <span className="block text-xl sm:text-2xl font-black tabular-nums text-white leading-none">
             {String(timeLeft.hours).padStart(2, '0')}
           </span>
-          <span className="text-[9px] uppercase tracking-widest text-zinc-500 mt-1 block">
-            HS
+          <span className="text-[9px] font-sans font-semibold uppercase tracking-widest text-zinc-400 mt-1 block">
+            Hs
           </span>
         </div>
         <span className="text-zinc-600 font-bold text-lg -mt-3">:</span>
-        <div className="bg-[#0c0c10] border border-white/[0.08] rounded-xl px-3 py-2 min-w-[56px] shadow-sm">
+        <div className="bg-white/[0.04] ring-1 ring-white/[0.09] rounded-2xl px-3.5 py-2.5 min-w-[58px] backdrop-blur-sm">
           <span className="block text-xl sm:text-2xl font-black tabular-nums text-white leading-none">
             {String(timeLeft.minutes).padStart(2, '0')}
           </span>
-          <span className="text-[9px] uppercase tracking-widest text-zinc-500 mt-1 block">
-            MIN
+          <span className="text-[9px] font-sans font-semibold uppercase tracking-widest text-zinc-400 mt-1 block">
+            Min
           </span>
         </div>
         <span className="text-zinc-600 font-bold text-lg -mt-3">:</span>
-        <div className="bg-[#0c0c10] border border-white/[0.08] rounded-xl px-3 py-2 min-w-[56px] shadow-sm">
-          <span className="block text-xl sm:text-2xl font-black tabular-nums text-red-500 animate-pulse leading-none">
+        <div className="bg-white/[0.04] ring-1 ring-white/[0.09] rounded-2xl px-3.5 py-2.5 min-w-[58px] backdrop-blur-sm">
+          <span className="block text-xl sm:text-2xl font-black tabular-nums text-red-400 animate-pulse leading-none">
             {String(timeLeft.seconds).padStart(2, '0')}
           </span>
-          <span className="text-[9px] uppercase tracking-widest text-zinc-500 mt-1 block">
-            SEG
+          <span className="text-[9px] font-sans font-semibold uppercase tracking-widest text-zinc-400 mt-1 block">
+            Seg
           </span>
         </div>
       </div>

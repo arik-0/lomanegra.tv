@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { getTeamLogo } from '@/lib/standingsStore';
 import { sanitizeRegionalText } from '@/lib/sanitize';
-import { Radio, Shield } from 'lucide-react';
+import { Shield } from 'lucide-react';
 
 interface MatchPosterProps {
   title: string;
@@ -17,8 +17,6 @@ interface MatchPosterProps {
 export default function MatchPoster({
   title,
   imageUrl,
-  league = 'Liga Deportiva del Sur',
-  category = 'Primera',
   size = 'hero',
   priority = false,
 }: MatchPosterProps) {
@@ -71,28 +69,25 @@ export default function MatchPoster({
   return (
     <div
       className={`relative w-full ${
-        isHero ? 'aspect-video sm:aspect-[16/9]' : 'h-full min-h-[140px]'
-      } overflow-hidden bg-[#0a0a0e] flex flex-col justify-center items-center p-3 sm:p-5 select-none`}
+        isHero ? 'aspect-video sm:aspect-[16/9] p-4 sm:p-6 pb-8 sm:pb-10' : 'h-full min-h-[140px] p-3 sm:p-5'
+      } overflow-hidden bg-gradient-to-br from-[#13131d] via-[#0b0b12] to-[#08080d] flex flex-col justify-center items-center select-none`}
     >
-      {/* Fondo sutil de atmósfera sin palabras ni marcas de agua superpuestas */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_50%,rgba(220,38,38,0.15),transparent_75%)] pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_50%,rgba(255,255,255,0.03),transparent_50%)] pointer-events-none" />
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_50%,rgba(220,38,38,0.06),transparent_50%)] pointer-events-none" />
+      {/* Línea de luz superior sutil */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent z-10" />
 
-      {/* Escuadras HUD sutiles */}
-      <span className="absolute top-2 left-2 w-2.5 h-2.5 border-l-2 border-t-2 border-red-500/40 z-10 pointer-events-none" />
-      <span className="absolute top-2 right-2 w-2.5 h-2.5 border-r-2 border-t-2 border-red-500/40 z-10 pointer-events-none" />
-      <span className="absolute bottom-2 left-2 w-2.5 h-2.5 border-l-2 border-b-2 border-red-500/40 z-10 pointer-events-none" />
-      <span className="absolute bottom-2 right-2 w-2.5 h-2.5 border-r-2 border-b-2 border-red-500/40 z-10 pointer-events-none" />
+      {/* Fondo sutil de atmósfera de estadio */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_75%_60%_at_50%_45%,rgba(220,38,38,0.16),transparent_75%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_50%,rgba(255,255,255,0.04),transparent_50%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_50%,rgba(220,38,38,0.07),transparent_50%)] pointer-events-none" />
 
       {/* Centro: Duelo de Escudos Oficiales Limpio */}
       <div className="relative z-10 flex items-center justify-around w-full px-2 sm:px-6 my-auto">
         {/* Local */}
-        <div className="flex flex-col items-center gap-1.5 text-center max-w-[42%] group-hover:scale-105 transition-transform duration-300">
+        <div className="flex flex-col items-center gap-2 text-center max-w-[42%] group-hover:scale-105 transition-transform duration-300">
           <div
             className={`relative ${
               isHero ? 'w-20 h-20 sm:w-28 sm:h-28' : 'w-14 h-14 sm:w-16 sm:h-16'
-            } drop-shadow-[0_8px_20px_rgba(0,0,0,0.8)] filter transition-all`}
+            } drop-shadow-[0_10px_24px_rgba(0,0,0,0.85)] filter transition-all`}
           >
             {homeLogo ? (
               <Image
@@ -110,7 +105,7 @@ export default function MatchPoster({
             )}
           </div>
           {isHero && (
-            <span className="font-black uppercase tracking-tight text-white line-clamp-1 text-xs sm:text-sm md:text-base">
+            <span className="font-display font-bold uppercase tracking-[0.04em] text-white line-clamp-1 text-sm sm:text-base">
               {homeName}
             </span>
           )}
@@ -118,21 +113,19 @@ export default function MatchPoster({
 
         {/* Separador VS Central */}
         <div className="flex flex-col items-center justify-center shrink-0 px-2">
-          <div className="relative">
-            <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-red-600 to-red-900 border border-white/20 flex items-center justify-center shadow-[0_0_16px_rgba(220,38,38,0.5)]">
-              <span className="font-mono font-black text-xs sm:text-sm text-white tracking-wider">
-                VS
-              </span>
-            </div>
+          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-gradient-to-br from-red-500 to-red-800 ring-1 ring-white/25 flex items-center justify-center shadow-[0_0_24px_rgba(220,38,38,0.5)]">
+            <span className="font-mono font-black text-xs sm:text-sm text-white tracking-wider">
+              VS
+            </span>
           </div>
         </div>
 
         {/* Visitante */}
-        <div className="flex flex-col items-center gap-1.5 text-center max-w-[42%] group-hover:scale-105 transition-transform duration-300">
+        <div className="flex flex-col items-center gap-2 text-center max-w-[42%] group-hover:scale-105 transition-transform duration-300">
           <div
             className={`relative ${
               isHero ? 'w-20 h-20 sm:w-28 sm:h-28' : 'w-14 h-14 sm:w-16 sm:h-16'
-            } drop-shadow-[0_8px_20px_rgba(0,0,0,0.8)] filter transition-all`}
+            } drop-shadow-[0_10px_24px_rgba(0,0,0,0.85)] filter transition-all`}
           >
             {awayLogo ? (
               <Image
@@ -150,7 +143,7 @@ export default function MatchPoster({
             )}
           </div>
           {isHero && (
-            <span className="font-black uppercase tracking-tight text-white line-clamp-1 text-xs sm:text-sm md:text-base">
+            <span className="font-display font-bold uppercase tracking-[0.04em] text-white line-clamp-1 text-sm sm:text-base">
               {awayName}
             </span>
           )}

@@ -244,7 +244,7 @@ export default async function HomePage() {
                       ? `Transmisión de ${featuredMatch.category}`
                       : 'Transmisión Oficial'}
                   </div>
-                  <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[0.98] [text-shadow:0_4px_30px_rgba(0,0,0,0.85)]">
+                  <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-[0.025em] text-white leading-[0.98] [text-shadow:0_4px_30px_rgba(0,0,0,0.85)]">
                     {featuredMatch.title}
                   </h1>
                   <p className="mt-3 text-zinc-300/90 text-sm sm:text-[15px] leading-relaxed max-w-xl font-sans">
@@ -258,9 +258,9 @@ export default async function HomePage() {
                     <span className="text-[11px] font-sans font-medium text-zinc-400 block mb-0.5">
                       Pase de transmisión
                     </span>
-                    <span className="text-3xl sm:text-4xl font-extrabold font-mono tracking-tight text-white">
-                      ${Number(featuredMatch.price || 12000).toLocaleString('es-AR')}{' '}
-                      <span className="text-xs font-bold text-red-400 align-middle">ARS</span>
+                    <span className="inline-flex items-baseline gap-1.5 text-3xl sm:text-4xl font-extrabold font-mono tracking-tight text-white">
+                      <span>${Number(featuredMatch.price || 12000).toLocaleString('es-AR')}</span>
+                      <span className="text-xs font-bold text-red-400">ARS</span>
                     </span>
                   </div>
 
