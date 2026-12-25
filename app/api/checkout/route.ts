@@ -2,24 +2,25 @@ import { NextResponse } from 'next/server';
 import { MercadoPagoConfig, Preference } from 'mercadopago';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 
-if (typeof process !== 'undefined') {
-  process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+function getMpClient(): MercadoPagoConfig {
+  const token = (process.env.MP_ACCESS_TOKEN || '').trim();
+  if (!token) {
+    throw new Error('MP_NOT_CONFIGURED');
+  }
+  return new MercadoPagoConfig({ accessToken: token });
 }
-
-const MP_ACCESS_TOKEN =
-  process.env.MP_ACCESS_TOKEN ||
-  'APP_USR-986783594759193-091018-1c247a8e6ab68cc9d78064011e59e75a-1162474788';
-
-const NEXT_PUBLIC_MP_PUBLIC_KEY =
-  process.env.NEXT_PUBLIC_MP_PUBLIC_KEY ||
-  'APP_USR-d6013f89-b30a-48d2-af94-0b02c0ed89d9';
-
-const mpClient = new MercadoPagoConfig({
-  accessToken: MP_ACCESS_TOKEN,
-});
 
 export async function POST(req: Request) {
   try {
+    const mpToken = (process.env.MP_ACCESS_TOKEN || '').trim();
+    if (!mpToken) {
+      return NextResponse.json(
+        { error: 'Mercado Pago no está configurado en el servidor.' },
+        { status: 503 }
+      );
+    }
+
+    const mpClient = getMpClient();
     const isSupabaseConfigured = true;
 
     const body = await req.json().catch(() => ({}));
@@ -53,7 +54,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // 1. Obtener detalles del partido de forma instantánea
+    // 1. Obtener detalles del partido desde la base de datos
     let match: any = null;
 
     if (isSupabaseConfigured) {
@@ -71,33 +72,11 @@ export async function POST(req: Request) {
       }
     }
 
-    // Fallback de alta velocidad si no está en la base de datos
     if (!match) {
-      if (matchId === '07ced47c-9f9a-4bce-a073-2c8e84b3de67') {
-        return NextResponse.json(
-          { error: 'Las entradas para este partido no están habilitadas: la fecha aún está a confirmar.' },
-          { status: 400 }
-        );
-      } else if (matchId === 'de261139-f0e7-43d3-bd24-f2f9a7262fdf') {
-        match = {
-          id: matchId,
-          title: 'Atlético Acebal vs Blanco y Negro',
-          description: 'Liga Deportiva del Sur • Semifinal en vivo HD',
-          price: 4500,
-          is_date_confirmed: true,
-          date: new Date(Date.now() + 3 * 24 * 3600 * 1000).toISOString(),
-        };
-      } else {
-        match = {
-          id: matchId || '0790eca3-cc28-41bb-a4b8-8e2c0c514cdf',
-          title: 'Blanco y Negro vs I. F. C.',
-          description: 'El gran clásico regional en vivo con relatos en directo para toda la hinchada.',
-          category: 'Primera',
-          price: 12000,
-          is_date_confirmed: true,
-          date: new Date(Date.now() + 24 * 3600 * 1000).toISOString(),
-        };
-      }
+      return NextResponse.json(
+        { error: 'Partido no encontrado o no disponible para compra.' },
+        { status: 404 }
+      );
     }
 
     // Validar si la fecha está confirmada antes de permitir el checkout
@@ -166,7 +145,7 @@ export async function POST(req: Request) {
 
     const returnUrlParam = user ? '' : `&guest_email=${encodeURIComponent(payerEmail)}`;
 
-    const isTestToken = MP_ACCESS_TOKEN.startsWith('TEST-');
+    const isTestToken = mpToken.startsWith('TEST-');
 
     // 3. Crear preferencia en Mercado Pago Checkout Pro oficial
     const isHttps = appUrl.startsWith('https://');
@@ -248,9 +227,10 @@ export async function POST(req: Request) {
     });
   } catch (error: any) {
     console.error('Error en POST /api/checkout:', error);
+    const isConfigErr = error?.message === 'MP_NOT_CONFIGURED';
     return NextResponse.json(
-      { error: error.message || 'Error interno al generar el checkout' },
-      { status: 500 }
+      { error: isConfigErr ? 'Mercado Pago no está configurado en el servidor.' : (error.message || 'Error interno al generar el checkout') },
+      { status: isConfigErr ? 503 : 500 }
     );
   }
 }

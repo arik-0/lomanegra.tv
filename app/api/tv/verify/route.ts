@@ -13,7 +13,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'El código de TV es obligatorio.' }, { status: 400 });
     }
 
-    const session = getTvPairingSession(code);
+    const session = await getTvPairingSession(code);
     if (!session) {
       return NextResponse.json(
         { error: 'El código de TV no existe o ha expirado. Por favor, genera uno nuevo en tu pantalla.' },
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
       verifyPassword(adminPassword.trim(), getAdminPasswordHash());
 
     if (isAdminCookie || isOperatorPassword) {
-      const authResult = authorizeTvPairingSession(code, cleanEmail || 'operador@pasionlomonegra.com');
+      const authResult = await authorizeTvPairingSession(code, cleanEmail || 'operador@pasionlomonegra.com');
       return NextResponse.json({
         success: true,
         message: 'Acceso de operador autorizado en tu Android TV.',
@@ -90,7 +90,7 @@ export async function POST(req: Request) {
     }
 
     // Autorizar sesión de televisión
-    const result = authorizeTvPairingSession(code, cleanEmail);
+    const result = await authorizeTvPairingSession(code, cleanEmail);
     if (!result.success) {
       return NextResponse.json({ error: result.error }, { status: 400 });
     }

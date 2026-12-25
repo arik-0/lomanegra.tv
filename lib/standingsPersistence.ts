@@ -1,4 +1,8 @@
-if (typeof process !== 'undefined') {
+if (
+  typeof process !== 'undefined' &&
+  process.env.NODE_ENV === 'development' &&
+  process.env.ALLOW_INSECURE_LOCAL_TLS === '1'
+) {
   process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 }
 

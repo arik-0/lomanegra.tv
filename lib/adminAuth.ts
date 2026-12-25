@@ -1,5 +1,7 @@
 import crypto from 'crypto';
 
+const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 días
+
 /**
  * Hash seguro con algoritmo PBKDF2 SHA-512 (100.000 iteraciones) y salt aleatorio de 16 bytes.
  * Formato resultante: salt:hash_hex
@@ -15,6 +17,7 @@ export function hashPassword(password: string, customSalt?: string): string {
  */
 export function verifyPassword(candidate: string, storedHash: string): boolean {
   try {
+    if (!candidate || !storedHash) return false;
     const parts = storedHash.split(':');
     if (parts.length !== 2) return false;
     const [salt, expectedHash] = parts;
@@ -32,23 +35,21 @@ export function verifyPassword(candidate: string, storedHash: string): boolean {
   }
 }
 
-/**
- * Hash oficial predeterminado para el administrador.
- * Contraseña maestra: P@sionLomonegra#2026!AdminX9
- */
-export const DEFAULT_ADMIN_HASH =
-  '4bc0855c1f70beae78f4534f6079cf1e:3a2bf245388fe21865a38132fca518b35357fd73b9a99b4219a64bb4a02cf3665f9624e4dc456253b2cc6c7a53814b234dff02760ae2d091226b7ddd78470969';
-
 export function getAdminPasswordHash(): string {
-  return process.env.ADMIN_PASSWORD_HASH || DEFAULT_ADMIN_HASH;
+  return (process.env.ADMIN_PASSWORD_HASH || '').trim();
 }
 
 /**
- * Genera un token de sesión firmado con HMAC-SHA256 para evitar falsificación de cookies.
+ * Genera un token de sesión firmado con HMAC-SHA256 con expiración de 7 días.
+ * Formato: v3.<expMs>.<hmacHex>
  */
-export function createAdminSessionToken(): string {
+export function createAdminSessionToken(ttlMs: number = SESSION_TTL_MS): string {
   const secret = getAdminPasswordHash();
-  const payload = 'authenticated_v2';
+  if (!secret) {
+    throw new Error('ADMIN_PASSWORD_HASH no está configurado en el servidor.');
+  }
+  const expMs = Date.now() + ttlMs;
+  const payload = `v3.${expMs}`;
   const signature = crypto
     .createHmac('sha256', secret)
     .update(payload)
@@ -57,18 +58,32 @@ export function createAdminSessionToken(): string {
 }
 
 /**
- * Verifica un valor de cookie de sesión de administrador de forma criptográfica.
+ * Verifica un valor de cookie de sesión de administrador de forma criptográfica y controla expiración.
  */
 export function isValidAdminTokenValue(val?: string | null): boolean {
   if (!val) return false;
+  const secret = getAdminPasswordHash();
+  if (!secret) return false;
   try {
-    const expectedToken = createAdminSessionToken();
-    const a = Buffer.from(val);
-    const b = Buffer.from(expectedToken);
-    if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
-      return true;
-    }
-    return false;
+    const parts = val.split('.');
+    if (parts.length !== 3) return false;
+    const [version, expStr, providedSig] = parts;
+    if (version !== 'v3' || !expStr || !providedSig) return false;
+    if (!/^\d+$/.test(expStr)) return false;
+
+    const expMs = Number(expStr);
+    if (!Number.isFinite(expMs) || Date.now() >= expMs) return false;
+
+    const payload = `${version}.${expStr}`;
+    const expectedSig = crypto
+      .createHmac('sha256', secret)
+      .update(payload)
+      .digest('hex');
+
+    const a = Buffer.from(providedSig, 'hex');
+    const b = Buffer.from(expectedSig, 'hex');
+    if (a.length === 0 || a.length !== b.length) return false;
+    return crypto.timingSafeEqual(a, b);
   } catch {
     return false;
   }

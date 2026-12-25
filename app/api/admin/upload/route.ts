@@ -6,9 +6,7 @@ import { verifyAdminSession } from '@/lib/adminAuth';
 
 export const dynamic = 'force-dynamic';
 
-if (typeof process !== 'undefined') {
-  process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
-}
+const MAX_BASE64_FALLBACK_BYTES = 512 * 1024; // 512 KB
 
 const ALLOWED_MIME_TYPES = new Set([
   'image/jpeg',
@@ -123,7 +121,17 @@ export async function POST(req: Request) {
       console.warn('[Upload API] Almacenamiento local no disponible (read-only filesystem), usando Data URL:', fsErr);
     }
 
-    // 3. Fallback ultra confiable: Data URL Base64 (funciona 100% en cualquier servidor de solo lectura)
+    // 3. Fallback Base64 solo para archivos livianos (<= 512 KB) para evitar inflar filas JSON en DB
+    if (buffer.length > MAX_BASE64_FALLBACK_BYTES) {
+      return NextResponse.json(
+        {
+          error:
+            'El almacenamiento de imágenes no está disponible en este momento y el archivo supera 512 KB para fallback temporal. Verifica el bucket "images" en Supabase Storage.',
+        },
+        { status: 503 }
+      );
+    }
+
     const base64Data = buffer.toString('base64');
     const dataUrl = `data:${contentType};base64,${base64Data}`;
 

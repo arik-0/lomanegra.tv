@@ -1,13 +1,59 @@
 import { NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
-if (typeof process !== 'undefined') {
-  process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+interface RateLimitRecord {
+  count: number;
+  resetAt: number;
+}
+
+declare global {
+  // eslint-disable-next-line no-var
+  var globalGuestCheckRateLimit: Record<string, RateLimitRecord> | undefined;
+}
+
+const GUEST_CHECK_MAX_ATTEMPTS = 20;
+const GUEST_CHECK_WINDOW_MS = 5 * 60 * 1000; // 5 minutos
+
+function getClientIp(): string {
+  try {
+    const h = headers();
+    const forwarded = h.get('x-forwarded-for');
+    if (forwarded) return forwarded.split(',')[0].trim();
+    return h.get('x-real-ip') || 'unknown_ip';
+  } catch {
+    return 'unknown_ip';
+  }
+}
+
+function checkGuestRateLimit(ip: string): boolean {
+  if (!globalThis.globalGuestCheckRateLimit) {
+    globalThis.globalGuestCheckRateLimit = {};
+  }
+  const store = globalThis.globalGuestCheckRateLimit;
+  const now = Date.now();
+  const rec = store[ip];
+  if (!rec || now > rec.resetAt) {
+    store[ip] = { count: 1, resetAt: now + GUEST_CHECK_WINDOW_MS };
+    return true;
+  }
+  if (rec.count >= GUEST_CHECK_MAX_ATTEMPTS) {
+    return false;
+  }
+  rec.count += 1;
+  return true;
 }
 
 export async function POST(req: Request) {
   try {
+    const ip = getClientIp();
+    if (!checkGuestRateLimit(ip)) {
+      return NextResponse.json(
+        { error: 'Demasiadas consultas. Espera unos minutos e intenta nuevamente.' },
+        { status: 429 }
+      );
+    }
+
     const { email, matchId } = await req.json();
 
     if (!email || !matchId) {
@@ -37,18 +83,20 @@ export async function POST(req: Request) {
       purchase = directPurchase;
     }
 
-    // 2. Fallback: verificar si pertenece a un usuario registrado en auth.users para este matchId
+    // 2. Fallback: consultar tabla profiles directamente por correo electrónico
     if (!purchase && isValidUUID(matchId)) {
       try {
-        const { data: usersData } = await supabaseAdmin.auth.admin.listUsers();
-        const matchedUser = usersData?.users?.find(
-          (u) => u.email?.toLowerCase().trim() === cleanEmail
-        );
-        if (matchedUser) {
+        const { data: profile } = await supabaseAdmin
+          .from('profiles')
+          .select('id')
+          .ilike('email', cleanEmail)
+          .maybeSingle();
+
+        if (profile?.id) {
           const { data: userPurch } = await supabaseAdmin
             .from('purchases')
             .select('id, status, created_at, match_id')
-            .eq('user_id', matchedUser.id)
+            .eq('user_id', profile.id)
             .eq('match_id', matchId)
             .eq('status', 'approved')
             .limit(1)

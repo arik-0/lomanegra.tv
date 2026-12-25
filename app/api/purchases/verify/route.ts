@@ -4,17 +4,13 @@ import { MercadoPagoConfig, Payment } from 'mercadopago';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
-if (typeof process !== 'undefined') {
-  process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+function getMpClient(): MercadoPagoConfig {
+  const token = (process.env.MP_ACCESS_TOKEN || '').trim();
+  if (!token) {
+    throw new Error('MP_NOT_CONFIGURED');
+  }
+  return new MercadoPagoConfig({ accessToken: token });
 }
-
-const MP_ACCESS_TOKEN =
-  process.env.MP_ACCESS_TOKEN ||
-  'APP_USR-986783594759193-091018-1c247a8e6ab68cc9d78064011e59e75a-1162474788';
-
-const mpClient = new MercadoPagoConfig({
-  accessToken: MP_ACCESS_TOKEN,
-});
 
 export async function POST(req: Request) {
   try {
@@ -94,8 +90,10 @@ export async function POST(req: Request) {
     }
 
     // 2. Si no está en DB aún, pero vino paymentId, consultar API de Mercado Pago
-    if (paymentId && process.env.MP_ACCESS_TOKEN && !process.env.MP_ACCESS_TOKEN.includes('xxxx')) {
+    const mpToken = (process.env.MP_ACCESS_TOKEN || '').trim();
+    if (paymentId && mpToken && !mpToken.includes('xxxx')) {
       try {
+        const mpClient = getMpClient();
         const payment = new Payment(mpClient);
         const paymentData = await payment.get({ id: String(paymentId) });
 

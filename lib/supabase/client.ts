@@ -1,15 +1,14 @@
 import { createBrowserClient } from '@supabase/ssr';
 
 export function createClient() {
+  const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const rawKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
   const url =
-    process.env.NEXT_PUBLIC_SUPABASE_URL && !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('placeholder')
-      ? process.env.NEXT_PUBLIC_SUPABASE_URL
-      : 'https://cyigamszhhdluqstjcut.supabase.co';
+    rawUrl && !rawUrl.includes('placeholder') ? rawUrl : 'https://placeholder.supabase.co';
 
   const key =
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY && !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY.includes('placeholder')
-      ? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-      : 'sb_publishable_0DiTRMSrhy3FU8Jc-gl-0A_L6_ORFWP';
+    rawKey && !rawKey.includes('placeholder') ? rawKey : 'placeholder-anon-key';
 
   return createBrowserClient(url, key);
 }

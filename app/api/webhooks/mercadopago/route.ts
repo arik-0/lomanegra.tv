@@ -1,21 +1,57 @@
 import { NextResponse } from 'next/server';
+import crypto from 'crypto';
 import { MercadoPagoConfig, Payment } from 'mercadopago';
 import { supabaseAdmin } from '@/lib/supabase/admin';
 
-if (typeof process !== 'undefined') {
-  process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+let warnedMissingWebhookSecret = false;
+
+function getMpClient(): MercadoPagoConfig {
+  const token = (process.env.MP_ACCESS_TOKEN || '').trim();
+  if (!token) {
+    throw new Error('MP_NOT_CONFIGURED');
+  }
+  return new MercadoPagoConfig({ accessToken: token });
 }
 
-const MP_ACCESS_TOKEN =
-  process.env.MP_ACCESS_TOKEN ||
-  'APP_USR-986783594759193-091018-1c247a8e6ab68cc9d78064011e59e75a-1162474788';
+function verifyMercadoPagoSignature(req: Request, dataId: string, secret: string): boolean {
+  const xSignature = req.headers.get('x-signature') || '';
+  const xRequestId = req.headers.get('x-request-id') || '';
+  if (!xSignature) return false;
 
-const mpClient = new MercadoPagoConfig({
-  accessToken: MP_ACCESS_TOKEN,
-});
+  let ts = '';
+  let v1 = '';
+  for (const part of xSignature.split(',')) {
+    const [rawKey, ...rest] = part.split('=');
+    const key = rawKey?.trim();
+    const val = rest.join('=').trim();
+    if (key === 'ts') ts = val;
+    if (key === 'v1') v1 = val;
+  }
+
+  if (!ts || !v1) return false;
+
+  const manifest = `id:${dataId};request-id:${xRequestId};ts:${ts};`;
+  const expected = crypto.createHmac('sha256', secret).update(manifest).digest('hex');
+
+  try {
+    const a = Buffer.from(v1, 'hex');
+    const b = Buffer.from(expected, 'hex');
+    return a.length > 0 && a.length === b.length && crypto.timingSafeEqual(a, b);
+  } catch {
+    return false;
+  }
+}
 
 export async function POST(req: Request) {
   try {
+    const mpToken = (process.env.MP_ACCESS_TOKEN || '').trim();
+    if (!mpToken) {
+      return NextResponse.json(
+        { error: 'Mercado Pago no está configurado en el servidor.' },
+        { status: 503 }
+      );
+    }
+
     const url = new URL(req.url);
     const idParam =
       url.searchParams.get('id') ||
@@ -41,7 +77,24 @@ export async function POST(req: Request) {
       );
     }
 
+    // Validación HMAC x-signature si MP_WEBHOOK_SECRET está configurado
+    const webhookSecret = (process.env.MP_WEBHOOK_SECRET || '').trim();
+    if (webhookSecret) {
+      if (!verifyMercadoPagoSignature(req, paymentId, webhookSecret)) {
+        return NextResponse.json(
+          { error: 'Firma x-signature de Mercado Pago inválida.' },
+          { status: 401 }
+        );
+      }
+    } else if (!warnedMissingWebhookSecret) {
+      warnedMissingWebhookSecret = true;
+      console.warn(
+        '[MercadoPago Webhook] MP_WEBHOOK_SECRET no configurado; validando únicamente mediante consulta directa a API.'
+      );
+    }
+
     // 1. Consultar el pago en la API oficial de Mercado Pago para verificar autenticidad
+    const mpClient = getMpClient();
     const payment = new Payment(mpClient);
     const paymentData = await payment.get({ id: paymentId });
 
@@ -178,10 +231,10 @@ export async function POST(req: Request) {
     );
   } catch (error: any) {
     console.error('Error en Webhook de Mercado Pago:', error);
-    // Retornamos 500 solo en fallos inesperados graves
+    const isConfigErr = error?.message === 'MP_NOT_CONFIGURED';
     return NextResponse.json(
-      { error: error.message || 'Error interno en webhook' },
-      { status: 500 }
+      { error: isConfigErr ? 'Mercado Pago no está configurado en el servidor.' : (error.message || 'Error interno en webhook') },
+      { status: isConfigErr ? 503 : 500 }
     );
   }
 }

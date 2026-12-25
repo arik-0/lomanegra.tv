@@ -155,7 +155,16 @@ export async function POST(req: Request) {
         if (err?.code === 'PAYMENT_REQUIRED' || err?.status === 403) {
           throw err;
         }
-        console.warn('DB no disponible para stream token, operando en modo local resiliente.');
+        console.error('[stream/token] Error verificando autorización en Supabase:', err);
+        if (!isAdmin) {
+          return NextResponse.json(
+            {
+              error: 'No se pudo verificar tu pase en este momento. Intenta nuevamente en unos segundos.',
+              code: 'AUTH_CHECK_FAILED',
+            },
+            { status: 503 }
+          );
+        }
       }
     }
 

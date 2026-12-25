@@ -7,7 +7,7 @@ export async function POST(req: Request) {
     const { deviceId, matchId, matchTitle } = body;
 
     const effectiveDeviceId = deviceId || `tv-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
-    const session = createTvPairingSession(effectiveDeviceId, matchId, matchTitle);
+    const session = await createTvPairingSession(effectiveDeviceId, matchId, matchTitle);
 
     return NextResponse.json({
       success: true,
@@ -33,7 +33,7 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'Parámetro code requerido' }, { status: 400 });
     }
 
-    const session = getTvPairingSession(code);
+    const session = await getTvPairingSession(code);
     if (!session) {
       return NextResponse.json({
         status: 'expired',
